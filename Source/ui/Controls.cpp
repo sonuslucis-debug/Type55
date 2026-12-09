@@ -96,7 +96,7 @@ void ParamChoice::paint (juce::Graphics& g)
         }
 
         g.setColour (active ? juce::Colour (0xffeae5d8) : juce::Colour (0xff5a5c5e));
-        g.setFont (type55::ui::font (7.0f, true));
+        g.setFont (type55::ui::font (7.6f, true));
         g.drawText (choices[i], segment, juce::Justification::centred, false);
     }
 }
@@ -198,7 +198,7 @@ void MetalButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
     }
 
     g.setColour (juce::Colour (0xff3a3c3e));
-    g.setFont (type55::ui::font (6.2f, true));
+    g.setFont (type55::ui::font (6.9f, true));
     g.drawText (getButtonText(), area, juce::Justification::centred, false);
 }
 
@@ -305,7 +305,7 @@ void ParamStepper::paint (juce::Graphics& g)
     g.fillRoundedRectangle (area.reduced (0.5f), 2.0f);
 
     g.setColour (juce::Colour (0xff5a5c5e));
-    g.setFont (type55::ui::font (7.0f, true));
+    g.setFont (type55::ui::font (7.6f, true));
     g.drawText ("-", area.withWidth (16.0f), juce::Justification::centred, false);
     g.drawText ("+", area.withTrimmedLeft (area.getWidth() - 16.0f),
                 juce::Justification::centred, false);
@@ -320,7 +320,7 @@ void ParamStepper::paint (juce::Graphics& g)
         text = juce::String ((int) value);
 
     g.setColour (juce::Colour (0xff2f3134));
-    g.setFont (type55::ui::font (6.6f, true));
+    g.setFont (type55::ui::font (7.2f, true));
     g.drawText (text, area.reduced (16.0f, 0.0f), juce::Justification::centred, false);
 }
 

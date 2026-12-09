@@ -1,7 +1,7 @@
 # Type 55 — Visual Identity & Panel Layout Specification
 
 **Product:** Type 55 — two-channel analogue synthesizer (CS-15-inspired, non-Yamaha branding)
-**Status:** faceplate **LOCKED v1.0** (2026-12-09); Extended overlay **APPROVED v1** (2026-12-09)
+**Status:** faceplate **LOCKED v1.1** (2026-12-09) - typography enlarged for legibility; Extended overlay **APPROVED v1** (2026-12-09)
 **Reference render:** `mockups/type55-panel.png` (2400 × 1920 PNG; chassis at 1.5× = 2280 × 1713)
 **Overlay render:** `mockups/type55-extended.png` (2400 × 1920 PNG, overlay open at 1.5×)
 **Reference source:** `mockups/panel.html` (CSS/SVG, Montserrat embedded locally)
@@ -42,13 +42,14 @@ features extend the instrument through the Extended dialog, never by re-flowing 
 | Keybed | 216 du |
 | Chassis corner radius | 14 du |
 | Faceplate corner radius | 7 du |
-| Default display scale | **0.80×** (1216 × 914 px) |
+| Default display scale | **Fit to the primary display**, clamped to 0.65-1.25 (about 0.68 on a 1536 x 864 laptop, about 1.2 on a 1440p desktop) |
 | Allowed scale range | 0.65× – 1.25×, aspect locked |
 | Authoring scale | 1.00× (1520 × 1142) |
 
-The plugin opens at 0.80× so it fits a 1080p host without covering the transport. The user may
-resize between 0.65× and 1.25×; the layout, fonts and strokes scale as one transform, so no
-re-flow occurs. At 1.25× the canvas is 1900 × 1428.
+The plugin opens at the largest scale that fits the primary display, clamped to 0.65-1.25, so it
+is as readable as the screen allows without clipping. The user may resize between 0.65× and
+1.25×; the layout, fonts and strokes scale as one transform, so no re-flow occurs. At 1.25× the
+canvas is 1900 × 1428.
 
 JUCE: one `AffineTransform::scale(s)` on the editor's content component; hit-testing is
 transformed automatically. Never scale individual fonts independently.
@@ -224,23 +225,23 @@ Family: **Montserrat** variable (weight axis 100–900), embedded locally. Used 
 |---|---|---|---|---|
 | Wordmark "TYPE" | 49 | 500 | .235 em | Uppercase |
 | Wordmark "55" | 49 | 300 | — (0.30 em left margin) | Uppercase |
-| Eyebrow | 8 | 600 | .36 em | "STUDIO INSTRUMENT · 1978" |
-| Subtitle | 8.5 | 500 | .27 em | "TWO-CHANNEL ANALOGUE SYNTHESIZER" |
-| Program label | 6.2 | 600 | .22 em | "PROGRAM" |
+| Eyebrow | 8.8 | 600 | .36 em | "STUDIO INSTRUMENT · 1978" |
+| Subtitle | 9.2 | 500 | .27 em | "TWO-CHANNEL ANALOGUE SYNTHESIZER" |
+| Program label | 6.9 | 600 | .22 em | "PROGRAM" |
 | Program number | 17 | 500 | .18 em | "A01" |
-| Program name | 6.8 | 500 | .16 em | "INIT PATCH" |
-| Plate heading | 12 | 600 | .23 em | "TYPE 55" |
-| Plate rows | 6.8 | 500 | .11 em | Two columns, right-aligned values |
-| Meter channel | 7 | 600 | .18 em | Below meter |
+| Program name | 7.3 | 500 | .16 em | "INIT PATCH" |
+| Plate heading | 13 | 600 | .23 em | "TYPE 55" |
+| Plate rows | 7.3 | 500 | .11 em | Two columns, right-aligned values |
+| Meter channel | 7.6 | 600 | .18 em | Below meter |
 | Meter scale | 6.6 | 600 | 0 | SVG text |
-| Section title | 13 | 600 | .17 em | Accent marker 4 × 13 du |
-| Section number | 10 | 600 | .10 em | Accent colour |
-| Control label | 9 | 600 | .05 em | Single line |
-| Control label (two-line) | 8 | 600 | .02 em | e.g. FOOTAGE / 8′ |
-| Segmented button | 7 | 600 | .06 em | Uppercase |
-| Utility key | 6.2 | 600 | .10 em | "EXTENDED" |
-| Power label | 6.2 | 600 | .18 em | "POWER" |
-| Wheel label | 6.5 | 600 | .15 em | "PITCH", "MOD" |
+| Section title | 15 | 600 | .17 em | Accent marker 4 × 13 du |
+| Section number | 11 | 600 | .10 em | Accent colour |
+| Control label | 11.5 | 600 | .05 em | Single line |
+| Control label (two-line) | 9.5 | 600 | .02 em | e.g. FOOTAGE / 8′ |
+| Segmented button | 7.6 | 600 | .06 em | Uppercase |
+| Utility key | 6.9 | 600 | .10 em | "EXTENDED" |
+| Power label | 6.9 | 600 | .18 em | "POWER" |
+| Wheel label | 7 | 600 | .15 em | "PITCH", "MOD" |
 | Key octave mark | 6 | 600 | .08 em | C2, C3, C4 |
 
 Numerals are tabular where the host supports it. All caps for legends.
@@ -532,7 +533,14 @@ render **disabled at 45 %** in Vintage mode. They never move.
 
 ## 16. Change control
 
-The faceplate is **frozen at v1.0**. From this point:
+The faceplate is **frozen at v1.1**. Revision history:
+
+- **v1.0** - initial locked layout.
+- **v1.1** (2026-12-09) - typography enlarged (control labels 9 → 11.5, section titles 13 → 15,
+  and the rest of the scale in §7) and the default window scale changed from a fixed 0.80× to
+  fit-to-display. No control moved; only type size and opening zoom changed.
+
+From this point:
 
 - Existing control positions, sizes, labels and colours do not change.
 - New sound features go into the **Extended overlay** (preferred) or become a **secondary

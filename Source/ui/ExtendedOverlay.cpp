@@ -12,7 +12,7 @@ namespace
     constexpr float titleHeight = 54.0f;
     constexpr float tabHeight = 34.0f;
     constexpr float footerHeight = 42.0f;
-    constexpr float rowHeight = 28.0f;
+    constexpr float rowHeight = 30.0f;
     constexpr float headerHeight = 30.0f;
     constexpr float groupGap = 12.0f;
 
@@ -74,7 +74,7 @@ void OverlayGroup::paint (juce::Graphics& g)
     g.setColour (accent.withAlpha (0.9f));
     g.fillRect (10.0f, 9.0f, 3.0f, 10.0f);
 
-    g.setFont (type55::ui::font (10.0f, true));
+    g.setFont (type55::ui::font (11.5f, true));
 
     g.setColour (juce::Colours::white.withAlpha (0.8f));
     g.drawText (title, juce::Rectangle<float> (17.0f, 6.0f, bounds.getWidth() - 80.0f, 16.0f)
@@ -88,13 +88,13 @@ void OverlayGroup::paint (juce::Graphics& g)
     if (state.isNotEmpty())
     {
         g.setColour (accent);
-        g.setFont (type55::ui::font (6.4f, true));
+        g.setFont (type55::ui::font (7.6f, true));
         g.drawText (state, juce::Rectangle<float> (bounds.getWidth() - 90.0f, 7.0f, 78.0f, 12.0f),
                     juce::Justification::centredRight, false);
     }
 
     // Row separators and labels
-    g.setFont (type55::ui::font (7.6f, true));
+    g.setFont (type55::ui::font (9.0f, true));
 
     for (size_t i = 0; i < rows.size(); ++i)
     {
@@ -333,7 +333,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
             g.setColour (juce::Colour (0xff6b6d6f).withAlpha (0.7f));
         }
 
-        g.setFont (type55::ui::font (7.0f, true));
+        g.setFont (type55::ui::font (7.6f, true));
         g.drawText (text, bounds, juce::Justification::centred, false);
     };
 
@@ -342,7 +342,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
     drawTab (tab.translated ((tab.getWidth() + 4.0f) * 2.0f, 0.0f), "ARP", false);
 
     g.setColour (Palette::legendMuted.withAlpha (0.8f));
-    g.setFont (type55::ui::font (6.4f, true));
+    g.setFont (type55::ui::font (7.6f, true));
     g.drawText ("VINTAGE CONTROLS UNCHANGED",
                 juce::Rectangle<float> (face.getRight() - 260.0f, tabY, 236.0f, 20.0f),
                 juce::Justification::centredRight, false);
@@ -355,7 +355,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
     g.drawHorizontalLine ((int) (face.getBottom() - footerHeight), face.getX(), face.getRight());
 
     g.setColour (Palette::legendMuted);
-    g.setFont (type55::ui::font (6.8f, true));
+    g.setFont (type55::ui::font (7.3f, true));
     g.drawText (utf8 ("VINTAGE PATH IS UNAFFECTED \xc2\xb7 CHANGES APPLY LIVE"),
                 juce::Rectangle<float> (face.getX() + 24.0f, face.getBottom() - 34.0f,
                                         face.getWidth() - 140.0f, 20.0f),
