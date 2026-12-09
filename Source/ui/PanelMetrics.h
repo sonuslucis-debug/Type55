@@ -44,6 +44,17 @@ namespace PanelMetrics
     inline constexpr float meterHeight     = 88.0f;
     inline constexpr float meterGap        = 18.0f;
 
+    // Keybed internals
+    inline constexpr float keybedPadX      = 16.0f;
+    inline constexpr float keybedPadY      = 22.0f;
+    inline constexpr float wheelsWidth     = 104.0f;
+    inline constexpr float wheelSlotW      = 32.0f;
+    inline constexpr float wheelSlotH      = 144.0f;
+    inline constexpr float wheelGap        = 12.0f;
+    inline constexpr float wheelBodyW      = 24.0f;
+    inline constexpr float wheelBodyH      = 126.0f;
+    inline constexpr float keybedGap       = 16.0f;
+
     inline constexpr float defaultScale    = 0.80f;
     inline constexpr float minScale        = 0.65f;
     inline constexpr float maxScale        = 1.25f;

@@ -756,7 +756,26 @@ As built:
 Remaining for Phase 1 sign-off: load the VST3 in REAPER by hand and confirm the window opens at
 1216 × 914 and resizes within the locked aspect.
 
-### Phase 2 — Authentic mono voice (1–2 weeks)
+### Phase 2 — Authentic mono voice (1–2 weeks) — **IN PROGRESS**
+
+Done so far:
+
+- Full parameter set with the stable IDs from section 6.4 (globals, 2 VCOs, mixer, 2 VCFs,
+  2 VCAs, 2 EGs, LFO).
+- Voice engine: PolyBLEP tri/saw/pulse VCOs, two TPT SVFs with drive, two ADSRs with 5x range,
+  LFO (sine/saw/S&H), dual-filter routing, VCA initial+EG+LFO, glide, auto-bend, drift/variance,
+  pitch bend and mod wheel, mono note stack with last/low/high priority.
+- Output soft-clip stage so resonant peaks do not clip the host.
+- Playable C2–B4 keybed and pitch/mod wheels in the editor.
+- `Type55EngineTest` console target: offline render checks (silence, note-on audio, sustain,
+  release, pitch tracking). Run it from the build tree.
+- `pluginval` strictness 5 with editor tests passes.
+
+Still to do in Phase 2:
+
+- Faceplate controls: knobs, faders, switches and toggles wired to the parameters.
+- Section washes, accent rules, VU meters and the program window from the layout spec.
+- Duo voice mode, oversampling per the quality setting, LFO tempo sync, EG bend curve.
 
 Deliverables:
 

@@ -4,6 +4,9 @@
 
 #include "dsp/Type55Engine.h"
 
+#include <atomic>
+#include <unordered_map>
+
 class Type55AudioProcessor final : public juce::AudioProcessor
 {
 public:
@@ -36,10 +39,30 @@ public:
 
     juce::AudioProcessorValueTreeState& getAPVTS() noexcept { return apvts; }
 
+    juce::MidiKeyboardState& getKeyboardState() noexcept { return keyboardState; }
+
+    void setPitchWheel (float value) noexcept { pitchWheel.store (juce::jlimit (-1.0f, 1.0f, value)); }
+    float getPitchWheel() const noexcept      { return pitchWheel.load(); }
+
+    void setModWheel (float value) noexcept   { modWheel.store (juce::jlimit (0.0f, 1.0f, value)); }
+    float getModWheel() const noexcept        { return modWheel.load(); }
+
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 
+    void cacheParameterPointers();
+    float value (const char* id) const;
+
+    type55::Params buildParams() const;
+
     juce::AudioProcessorValueTreeState apvts;
+
+    std::unordered_map<juce::String, std::atomic<float>*> paramPointers;
+
+    juce::MidiKeyboardState keyboardState;
+
+    std::atomic<float> pitchWheel { 0.0f };
+    std::atomic<float> modWheel { 0.0f };
 
     type55::Engine engine;
 

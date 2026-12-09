@@ -32,6 +32,7 @@ target_sources(Type55 PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
     Source/dsp/Type55Engine.cpp
+    Source/ui/Keyboard.cpp
 )
 
 target_compile_definitions(Type55 PRIVATE
@@ -48,5 +49,27 @@ target_link_libraries(Type55 PRIVATE
     juce::juce_gui_extra
     juce::juce_recommended_config_flags
     juce::juce_recommended_lto_flags
+    juce::juce_recommended_warning_flags
+)
+
+#------------------------------------------------------------------------------------------
+# Offline engine smoke test (no GUI): proves the voice makes sound and releases cleanly.
+juce_add_console_app(Type55EngineTest PRODUCT_NAME "Type55EngineTest")
+
+target_sources(Type55EngineTest PRIVATE
+    tests/EngineSmoke.cpp
+    Source/dsp/Type55Engine.cpp
+)
+
+target_include_directories(Type55EngineTest PRIVATE Source)
+
+target_compile_definitions(Type55EngineTest PRIVATE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+)
+
+target_link_libraries(Type55EngineTest PRIVATE
+    juce::juce_audio_basics
+    juce::juce_recommended_config_flags
     juce::juce_recommended_warning_flags
 )

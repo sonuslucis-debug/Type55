@@ -2,17 +2,111 @@
 
 #include <juce_audio_basics/juce_audio_basics.h>
 
+#include "DspPrimitives.h"
+
 namespace type55
 {
 
 /*
-    The instrument engine.
-
-    Phase 1: a silent, correctly-behaving pass-through stage that owns its buffers,
-    sample rate and block size so the voice architecture can be dropped in without
-    changing the processor. It deliberately has no JUCE GUI dependency and can be
-    rendered offline.
+    Flat parameter snapshot, filled from APVTS once per block.
+    Keeping it a plain struct keeps the engine free of JUCE parameter plumbing.
 */
+struct Params
+{
+    float masterVolume   = 0.8f;
+    float masterTuneCents = 0.0f;
+    float glideSeconds   = 0.0f;
+    float pitchBendRange = 2.0f;
+    float pitchWheel     = 0.0f;   // -1 .. +1
+    float modWheel       = 0.0f;   //  0 .. 1
+    int   voiceMode      = 0;      // 0 mono, 1 duo
+    int   notePriority   = 0;      // 0 last, 1 low, 2 high
+    float brilliance     = 0.0f;   // -1 .. +1
+    int   brillianceTarget = 0;    // 0 both, 1 vcf1, 2 vcf2
+    float drift          = 0.0f;
+    float variance       = 0.0f;
+    int   quality        = 0;      // 0..3 => 1x, 2x, 4x, 8x
+    bool  vintageMode    = true;
+
+    struct VcoSettings
+    {
+        int   wave      = 1;       // 0 tri, 1 saw, 2 pulse
+        int   footage   = 1;       // index into footageRatios
+        float tune      = 0.0f;    // semitones
+        float pw        = 0.5f;
+        float level     = 1.0f;
+        float autoBend  = 0.0f;
+        bool  on        = true;
+    };
+
+    VcoSettings vco1, vco2;
+
+    struct MixSettings
+    {
+        float noise       = 0.0f;
+        float ext         = 0.0f;  // no input bus yet; reserved
+        float vco1ToVcf1  = 1.0f;
+        float vco1ToVcf2  = 1.0f;
+        float vco2ToVcf2  = 1.0f;
+        float vco2ToVcf1  = 0.0f;
+        float noiseToVcf2 = 0.0f;
+    };
+
+    MixSettings mix;
+
+    struct VcfSettings
+    {
+        int   mode       = 0;      // 0 lp, 1 bp, 2 hp
+        float cutoff     = 1200.0f;
+        float resonance  = 0.2f;
+        float envAmount  = 0.4f;
+        int   envSource  = 0;      // 0 eg1, 1 eg2
+        float lfoAmount  = 0.0f;
+        float keyTrack   = 0.0f;
+        float drive      = 0.0f;
+        bool  on         = true;
+    };
+
+    VcfSettings vcf1, vcf2;
+
+    struct VcaSettings
+    {
+        float level     = 0.9f;
+        float initial   = 0.0f;
+        int   egSource  = 0;
+        float lfoAmount = 0.0f;
+        bool  on        = true;
+    };
+
+    VcaSettings vca1, vca2;
+
+    struct EgSettings
+    {
+        float attack   = 0.005f;
+        float decay    = 0.35f;
+        float sustain  = 0.75f;
+        float release  = 0.30f;
+        bool  range5x  = false;
+        float bend     = 0.0f;
+    };
+
+    EgSettings eg1, eg2;
+
+    struct LfoSettings
+    {
+        float rate   = 5.0f;
+        int   wave   = 0;
+        float pitch  = 0.0f;
+        float pwm    = 0.0f;
+        float filter = 0.0f;
+        float vca    = 0.0f;
+        bool  sync   = false;
+        bool  retrig = false;
+    };
+
+    LfoSettings lfo;
+};
+
 class Engine
 {
 public:
@@ -21,15 +115,59 @@ public:
     void prepare (double newSampleRate, int maximumBlockSize, int numOutputChannels);
     void reset();
 
-    // Consumes incoming MIDI (currently ignored) and renders into the buffer.
+    void setParams (const Params& newParams) noexcept { params = newParams; }
+
     void process (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) noexcept;
 
     double getSampleRate() const noexcept { return sampleRate; }
 
 private:
-    double sampleRate        = 44100.0;
-    int    blockSize         = 512;
-    int    outputChannels    = 2;
+    void render (float* const* channels, int numChannels, int startSample, int numSamples) noexcept;
+    void handleMidi (const juce::MidiMessage& message) noexcept;
+
+    void noteOn (int note, float velocity) noexcept;
+    void noteOff (int note) noexcept;
+    void allNotesOff() noexcept;
+
+    int  selectNote() const noexcept;
+    void updateTargetPitch() noexcept;
+
+    Params params;
+
+    dsp::Vco vco1, vco2;
+    dsp::Svf vcf1, vcf2;
+    dsp::Adsr eg1, eg2;
+    dsp::Lfo lfo;
+    juce::Random noiseRandom;
+
+    // Note stack
+    std::vector<int> heldOrder;
+    bool  held[128] {};
+    bool  gate = false;
+    int   currentNote = -1;
+    float pitchNote = 60.0f;
+    float velocity = 1.0f;
+
+    // Pitch
+    double currentFreq = 440.0;
+    double targetFreq = 440.0;
+    double glideCoef = 1.0;
+    float  autoBendValue = 0.0f;
+    float  autoBendCoef = 0.0f;
+
+    // Slow drift
+    double driftPhase1 = 0.0, driftPhase2 = 0.0;
+
+    float midiPitchBend = 0.0f;
+    float midiModWheel = 0.0f;
+
+    float lastEnv1 = 0.0f, lastEnv2 = 0.0f;
+
+    double sampleRate = 44100.0;
+    int    blockSize = 512;
+    int    outputChannels = 2;
+
+    static constexpr double footageRatios[6] = { 0.5, 1.0, 1.5, 2.0, 3.0, 4.0 };
 
     JUCE_LEAK_DETECTOR (Engine)
 };
