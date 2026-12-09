@@ -39,8 +39,9 @@ The project is a git repository on `main`, with the private remote
 | **Primary goal** | The closest possible **sound** to a Yamaha CS-15, using published schematics/research because there is **no hardware unit available**. |
 | **Secondary goal** | A usable modern instrument with the original controls **plus** useful additions. |
 | **UI** | Does **not** need to look like the original. A distinct, modern dark interface is fine. It must expose every original control and every added control. |
-| **Formats** | **VST3** and **Standalone** (same codebase). Standalone must work with a MIDI keyboard controller. |
-| **Platform** | Windows first (the build machine is Windows). macOS later if desired. |
+| **Formats** | **VST3** and **Standalone** on Windows; **VST3 + AU + Standalone** on macOS. Same source, no platform-specific code. Standalone must work with a MIDI keyboard controller. |
+| **Platform** | Windows is the development machine (MSVC + `build.bat`). macOS is a first-class target (Cubase on the owner's MacBook): build on the Mac with `build.sh`, Xcode CLT, CMake and Ninja. No cross-compilation. Windows plugins cannot be copied to macOS; each platform needs its own build. |
+| **Signing** | Local macOS builds are ad-hoc signed by JUCE and load in Cubase without notarisation. Developer ID signing + notarisation are only needed if the plugin is shared beyond the owner's machines. |
 | **Presets** | Must save/load reliably and be shareable between users/instances. Prefer a portable JSON format plus host `.vstpreset` support. |
 | **Accuracy honesty** | Without a reference unit, this is a **circuit-informed approximation**, not a verified clone. Do not market it as "exact" or "official". Plan to refine if a CS-15 becomes available. |
 | **Legal** | Avoid the Yamaha name/logo and the "CS-15" product name in the distributed product. See section 11. |

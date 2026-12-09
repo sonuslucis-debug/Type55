@@ -3,8 +3,11 @@
 A personal VST3 + standalone two-channel analogue synthesizer, inspired by the Yamaha CS-15.
 Not affiliated with or endorsed by Yamaha. See `HANDOVER.md` §11 for the naming and legal notes.
 
-**Status:** design locked; Phase 1 skeleton built (VST3 + standalone, silent engine, locked-canvas
-editor). The faceplate and Extended overlay are specified in `docs/Type55-Layout-Spec.md`.
+**Status:** Phase 2 in progress — the full faceplate and mono voice are playable; the header chrome
+(meters, program window, EXTENDED key) is still to come. The faceplate and Extended overlay are
+specified in `docs/Type55-Layout-Spec.md`.
+
+Builds on **Windows** (MSVC) and **macOS** (VST3 + AU + standalone), from the same source.
 
 ## Reading order
 
@@ -29,16 +32,34 @@ JUCE is not committed. Clone JUCE **8.0.9** into `external/JUCE` before configur
 git clone --branch 8.0.9 --depth 1 https://github.com/juce-framework/JUCE.git external/JUCE
 ```
 
-Then follow the build instructions in `HANDOVER.md`. The build tree (`build/`) is ignored.
+Then build with the script for your platform. The build tree (`build/`) is ignored.
+
+**Windows**
 
 ```
-git clone --branch 8.0.9 --depth 1 https://github.com/juce-framework/JUCE.git external/JUCE
 cmd /c build.bat
 ```
+
+**macOS** (Xcode command line tools, CMake and Ninja via Homebrew)
+
+```
+brew install cmake ninja
+./build.sh
+```
+
+macOS builds a universal binary for the host architecture by default; pass
+`ARCHS="arm64;x86_64"` for a universal binary, or `ARCHS=x86_64` for Intel only.
 
 Output:
 
 ```
-build\Type55_artefacts\Release\VST3\Type 55.vst3
-build\Type55_artefacts\Release\Standalone\Type 55.exe
+Windows  build\Type55_artefacts\Release\VST3\Type 55.vst3
+         build\Type55_artefacts\Release\Standalone\Type 55.exe
+macOS    build/Type55_artefacts/Release/VST3/Type 55.vst3
+         build/Type55_artefacts/Release/AU/Type 55.component
+         build/Type55_artefacts/Release/Standalone/Type 55.app
 ```
+
+Copy the VST3 to `~/Library/Audio/Plug-Ins/VST3/` (user) or
+`/Library/Audio/Plug-Ins/VST3/` (all users) for Cubase to find it. Locally built plugins are
+ad-hoc signed by JUCE and load without notarisation; notarisation is only needed for distribution.

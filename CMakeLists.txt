@@ -7,6 +7,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_subdirectory(external/JUCE)
 
+# VST3 everywhere; AU as well on macOS for Logic/GarageBand.
+set(TYPE55_FORMATS VST3 Standalone)
+
+if (APPLE)
+    list(APPEND TYPE55_FORMATS AU)
+endif()
+
 juce_add_plugin(Type55
     COMPANY_NAME "Sonus Lucis"
     BUNDLE_ID "com.sonuslucis.type55"
@@ -19,7 +26,7 @@ juce_add_plugin(Type55
     COPY_PLUGIN_AFTER_BUILD FALSE
     PLUGIN_MANUFACTURER_CODE "Snus"
     PLUGIN_CODE "Ty55"
-    FORMATS VST3 Standalone
+    FORMATS ${TYPE55_FORMATS}
     PRODUCT_NAME "Type 55"
 )
 
