@@ -49,6 +49,11 @@ public:
 
     float getMeterLevel (int channel) const noexcept { return engine.getMeterLevel (channel); }
 
+    void readScope (int tap, float* destination, int count) const noexcept
+    {
+        engine.readScope (tap, destination, count);
+    }
+
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 

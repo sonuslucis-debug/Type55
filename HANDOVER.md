@@ -788,6 +788,8 @@ Done so far:
 - Playable C2-B4 keybed and pitch/mod wheels.
 - Header: backlit VU meters driven by the two VCA channels, program window, power lamp,
   `EXTENDED` key and model plate.
+- Meters double as oscilloscopes: click to cycle VU -> VCO 1 -> VCO 2 -> VCF 1 -> VCF 2 ->
+  VCA 1 -> VCA 2 -> VU. Each meter is independent and the label follows the displayed tap.
 - `Type55EngineTest` console target: offline render checks. `pluginval` strictness 5 passes.
 - GitHub Actions builds both macOS and Windows and runs the engine test.
 

@@ -32,10 +32,8 @@ namespace
 Faceplate::Faceplate (Type55AudioProcessor& processorToUse)
     : processorRef (processorToUse),
       keyboard (processorToUse.getKeyboardState()),
-      meterLeft (std::make_unique<VuMeter> ("CHANNEL 1",
-                                            [this] { return processorRef.getMeterLevel (0); })),
-      meterRight (std::make_unique<VuMeter> ("CHANNEL 2",
-                                             [this] { return processorRef.getMeterLevel (1); }))
+      meterLeft (std::make_unique<MeterDisplay> (processorToUse, 1)),
+      meterRight (std::make_unique<MeterDisplay> (processorToUse, 2))
 {
     setLookAndFeel (&lookAndFeel);
     addAndMakeVisible (keyboard);

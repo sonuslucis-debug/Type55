@@ -89,7 +89,23 @@ void Engine::process (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) 
                              std::memory_order_relaxed);
     }
 
+    scopeWritePos.store (scopePos, std::memory_order_relaxed);
+
     midi.clear();
+}
+
+void Engine::readScope (int tap, float* destination, int count) const noexcept
+{
+    if (destination == nullptr || count <= 0)
+        return;
+
+    const auto tapIndex = juce::jlimit (0, (int) ScopeTap::count - 1, tap);
+    const auto clamped = juce::jmin (count, scopeSize);
+    const auto end = scopeWritePos.load (std::memory_order_relaxed);
+    const auto start = end - clamped;
+
+    for (int i = 0; i < clamped; ++i)
+        destination[i] = scopeData[(size_t) tapIndex][(size_t) (start + i) & (size_t) (scopeSize - 1)];
 }
 
 void Engine::render (float* const* channels, int numChannels, int startSample, int numSamples) noexcept
@@ -210,11 +226,22 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
                                     * params.vca2.level
                               : 0.0f;
 
-        const auto mixOut = (filtered1 * amp1 + filtered2 * amp2)
-                              * params.masterVolume * 0.5f;
+        const auto vca1Signal = filtered1 * amp1;
+        const auto vca2Signal = filtered2 * amp2;
 
-        meterSum1 += (double) (filtered1 * amp1) * (filtered1 * amp1);
-        meterSum2 += (double) (filtered2 * amp2) * (filtered2 * amp2);
+        const auto scopeIndex = scopePos & (scopeSize - 1);
+        scopeData[(size_t) ScopeTap::vco1][scopeIndex] = osc1;
+        scopeData[(size_t) ScopeTap::vco2][scopeIndex] = osc2;
+        scopeData[(size_t) ScopeTap::vcf1][scopeIndex] = filtered1;
+        scopeData[(size_t) ScopeTap::vcf2][scopeIndex] = filtered2;
+        scopeData[(size_t) ScopeTap::vca1][scopeIndex] = vca1Signal;
+        scopeData[(size_t) ScopeTap::vca2][scopeIndex] = vca2Signal;
+        ++scopePos;
+
+        const auto mixOut = (vca1Signal + vca2Signal) * params.masterVolume * 0.5f;
+
+        meterSum1 += (double) vca1Signal * vca1Signal;
+        meterSum2 += (double) vca2Signal * vca2Signal;
         ++meterSamples;
 
         // Output stage: unity slope at low level, tames resonant peaks instead of clipping.

@@ -43,9 +43,9 @@ target_sources(Type55 PRIVATE
     Source/ui/Controls.cpp
     Source/ui/Faceplate.cpp
     Source/ui/Keyboard.cpp
+    Source/ui/MeterDisplay.cpp
     Source/ui/Section.cpp
     Source/ui/Type55LookAndFeel.cpp
-    Source/ui/VuMeter.cpp
 )
 
 target_compile_definitions(Type55 PRIVATE

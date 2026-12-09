@@ -4,9 +4,9 @@
 
 #include "Controls.h"
 #include "Keyboard.h"
+#include "MeterDisplay.h"
 #include "Section.h"
 #include "Type55LookAndFeel.h"
-#include "VuMeter.h"
 
 class Type55AudioProcessor;
 
@@ -47,7 +47,7 @@ private:
     Type55LookAndFeel lookAndFeel;
     Keyboard keyboard;
     juce::OwnedArray<Section> sections;
-    std::unique_ptr<VuMeter> meterLeft, meterRight;
+    std::unique_ptr<MeterDisplay> meterLeft, meterRight;
     MetalButton extendedButton { "EXTENDED" };
 
     int draggingWheel = 0;

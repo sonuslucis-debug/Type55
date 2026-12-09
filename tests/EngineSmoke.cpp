@@ -254,6 +254,19 @@ int main()
     check (engine.getMeterLevel (0) > 0.001f, "meter 1 sees VCA 1");
     check (engine.getMeterLevel (1) > 0.001f, "meter 2 sees VCA 2");
 
+    // Scope taps must carry the same signal.
+    {
+        std::array<float, 512> scope {};
+        engine.readScope ((int) type55::Engine::ScopeTap::vca1, scope.data(), (int) scope.size());
+
+        float scopePeak = 0.0f;
+
+        for (const auto sample : scope)
+            scopePeak = juce::jmax (scopePeak, std::abs (sample));
+
+        check (scopePeak > 0.01f, "scope tap carries signal");
+    }
+
     std::printf ("\n%s\n", failures == 0 ? "ALL CHECKS PASSED" : "CHECKS FAILED");
     return failures == 0 ? 0 : 1;
 }

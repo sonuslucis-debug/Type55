@@ -4,6 +4,8 @@
 
 #include "DspPrimitives.h"
 
+#include <array>
+
 namespace type55
 {
 
@@ -110,6 +112,11 @@ struct Params
 class Engine
 {
 public:
+    // Scope taps, in meter-cycle order.
+    enum class ScopeTap { vco1 = 0, vco2, vcf1, vcf2, vca1, vca2, count };
+
+    static constexpr int scopeSize = 2048;
+
     Engine() = default;
 
     void prepare (double newSampleRate, int maximumBlockSize, int numOutputChannels);
@@ -126,6 +133,9 @@ public:
     {
         return meterLevel[juce::jlimit (0, 1, channel)].load (std::memory_order_relaxed);
     }
+
+    // Copies the most recent samples from a scope tap. Safe to call from the UI thread.
+    void readScope (int tap, float* destination, int count) const noexcept;
 
 private:
     void render (float* const* channels, int numChannels, int startSample, int numSamples) noexcept;
@@ -172,6 +182,10 @@ private:
     std::atomic<float> meterLevel[2] { { 0.0f }, { 0.0f } };
     double meterSum1 = 0.0, meterSum2 = 0.0;
     int meterSamples = 0;
+
+    std::array<std::array<float, scopeSize>, (size_t) ScopeTap::count> scopeData {};
+    std::atomic<int> scopeWritePos { 0 };
+    int scopePos = 0;
 
     double sampleRate = 44100.0;
     int    blockSize = 512;
