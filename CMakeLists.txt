@@ -41,6 +41,7 @@ target_sources(Type55 PRIVATE
     Source/PluginEditor.cpp
     Source/dsp/Type55Engine.cpp
     Source/ui/Controls.cpp
+    Source/ui/ExtendedOverlay.cpp
     Source/ui/Faceplate.cpp
     Source/ui/Keyboard.cpp
     Source/ui/MeterDisplay.cpp

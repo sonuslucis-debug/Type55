@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include "Controls.h"
+#include "ExtendedOverlay.h"
 #include "Keyboard.h"
 #include "MeterDisplay.h"
 #include "Section.h"
@@ -48,6 +49,7 @@ private:
     Keyboard keyboard;
     juce::OwnedArray<Section> sections;
     std::unique_ptr<MeterDisplay> meterLeft, meterRight;
+    std::unique_ptr<ExtendedOverlay> overlay;
     MetalButton extendedButton { "EXTENDED" };
 
     int draggingWheel = 0;

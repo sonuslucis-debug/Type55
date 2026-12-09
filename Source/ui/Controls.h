@@ -73,3 +73,45 @@ public:
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MetalButton)
 };
+
+/*  Horizontal calibration fader used in the Extended dialog. */
+class ParamSliderH final : public juce::Component
+{
+public:
+    ParamSliderH (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID);
+
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
+
+private:
+    void setFromPosition (float x);
+
+    juce::RangedAudioParameter* parameter = nullptr;
+    juce::ParameterAttachment attachment;
+    float value = 0.0f;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamSliderH)
+};
+
+/*  Stepper for integer-valued parameters (octave, transpose, channel...). */
+class ParamStepper final : public juce::Component
+{
+public:
+    ParamStepper (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID,
+                  bool showOmniWhenZero = false);
+
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+
+private:
+    void nudge (int direction);
+
+    juce::RangedAudioParameter* parameter = nullptr;
+    juce::ParameterAttachment attachment;
+    float value = 0.0f;
+    bool omniAtZero = false;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamStepper)
+};

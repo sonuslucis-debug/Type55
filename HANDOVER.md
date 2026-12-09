@@ -790,17 +790,27 @@ Done so far:
   `EXTENDED` key and model plate.
 - Meters double as oscilloscopes: click to cycle VU -> VCO 1 -> VCO 2 -> VCF 1 -> VCF 2 ->
   VCA 1 -> VCA 2 -> VU. Each meter is independent and the label follows the displayed tap.
+- Extended overlay with working controls: velocity/aftertouch routing, drift/variance, key track,
+  filter FM, osc sync, cross-mod, sub oscillator, noise to VCF 2, octave, transpose, velocity
+  curve, MIDI channel. The engine gained the matching DSP.
 - `Type55EngineTest` console target: offline render checks. `pluginval` strictness 5 passes.
 - GitHub Actions builds both macOS and Windows and runs the engine test.
 
 Still to do in Phase 2:
 
-- Extended overlay: the 900 x 690 dialog with VOICE / PERFORMANCE / MICROTUNING,
-  OSC-FILTER / ROUTING / KEYBED and QUALITY / MPE / SIGNAL PATH. The `EXTENDED` key is
-  drawn and positioned but not yet wired.
 - Program window is static (`A01 INIT PATCH`); make it the preset browser.
-- Duo voice mode, oversampling per the quality setting, LFO tempo sync, EG bend curve.
+- Duo voice mode and poly/unison allocation; the `VOICE` switch on the face is still inert.
+- Oversampling per the quality setting, LFO tempo sync, EG bend curve, separate outputs.
+- MPE and microtuning (needs engine work, not just dialog rows).
 - Secondary polish: knob hover states, tooltip values, MIDI learn.
+
+The Extended overlay is built (`Source/ui/ExtendedOverlay.cpp`): 900 x 690, scrim, title band,
+tabs (FX/ARP reserved), three columns and six groups, opened by the `EXTENDED` key and dismissed
+with Esc, the close keys or a click outside. Its controls are only the ones with working DSP:
+note priority, bend range, velocity and aftertouch depths, drift, variance, key track (both
+filters), filter FM, osc sync, cross-mod, sub level, noise to VCF 2, octave, transpose, velocity
+curve and MIDI channel. MPE, microtuning, poly/unison and oversampling are deliberately absent
+until their DSP exists.
 
 Deliverables:
 

@@ -30,6 +30,19 @@ struct Params
     int   quality        = 0;      // 0..3 => 1x, 2x, 4x, 8x
     bool  vintageMode    = true;
 
+    // Extended performance and oscillator options
+    float velocityToVca    = 0.0f;
+    float velocityToVcf    = 0.0f;
+    float aftertouchToVcf  = 0.0f;
+    float aftertouchToLfo  = 0.0f;
+    int   velocityCurve    = 0;    // 0 linear, 1 soft, 2 hard
+    int   octaveShift      = 0;    // -2 .. +2
+    int   transpose        = 0;    // -12 .. +12 semitones
+    bool  oscSync          = false;
+    float crossMod         = 0.0f;
+    float subLevel         = 0.0f;
+    float filterFm         = 0.0f;
+
     struct VcoSettings
     {
         int   wave      = 1;       // 0 tri, 1 saw, 2 pulse
@@ -176,6 +189,10 @@ private:
 
     float midiPitchBend = 0.0f;
     float midiModWheel = 0.0f;
+    float aftertouch = 0.0f;
+    float shapedVelocity = 1.0f;
+    float lastOsc2 = 0.0f;
+    double subPhase = 0.0;
 
     float lastEnv1 = 0.0f, lastEnv2 = 0.0f;
 

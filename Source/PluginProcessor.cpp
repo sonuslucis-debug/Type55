@@ -7,7 +7,6 @@ namespace
     {
         return { 0.0f, 1.0f, 0.001f };
     }
-
     juce::NormalisableRange<float> timeRange()
     {
         return { 0.001f, 10.0f, 0.0f, 0.3f };
@@ -153,6 +152,20 @@ juce::AudioProcessorValueTreeState::ParameterLayout Type55AudioProcessor::create
     addBool   ("lfo_sync", "LFO Tempo Sync", false);
     addBool   ("lfo_retrig", "LFO Retrigger", false);
 
+    // Extended performance and oscillator options
+    addFloat  ("perf_velocityToVca", "Velocity to VCA", unitRange(), 0.0f);
+    addFloat  ("perf_velocityToVcf", "Velocity to VCF", unitRange(), 0.0f);
+    addFloat  ("perf_aftertouchToVcf", "Aftertouch to VCF", unitRange(), 0.0f);
+    addFloat  ("perf_aftertouchToLfo", "Aftertouch to LFO", unitRange(), 0.0f);
+    addChoice ("perf_velocityCurve", "Velocity Curve", { "LIN", "SOFT", "HARD" }, 0);
+    addFloat  ("global_octaveShift", "Octave Shift", { -2.0f, 2.0f, 1.0f }, 0.0f);
+    addFloat  ("global_transpose", "Transpose", { -12.0f, 12.0f, 1.0f }, 0.0f);
+    addFloat  ("global_midiChannel", "MIDI Channel", { 0.0f, 16.0f, 1.0f }, 0.0f);
+    addBool   ("osc_sync", "Oscillator Sync", false);
+    addFloat  ("osc_crossMod", "Cross Modulation", unitRange(), 0.0f);
+    addFloat  ("osc_subLevel", "Sub Oscillator", unitRange(), 0.0f);
+    addFloat  ("vcf_filterFm", "Filter FM", unitRange(), 0.0f);
+
     return layout;
 }
 
@@ -258,6 +271,18 @@ type55::Params Type55AudioProcessor::buildParams() const
     p.lfo.sync   = value ("lfo_sync") > 0.5f;
     p.lfo.retrig = value ("lfo_retrig") > 0.5f;
 
+    p.velocityToVca   = value ("perf_velocityToVca");
+    p.velocityToVcf   = value ("perf_velocityToVcf");
+    p.aftertouchToVcf = value ("perf_aftertouchToVcf");
+    p.aftertouchToLfo = value ("perf_aftertouchToLfo");
+    p.velocityCurve   = (int) value ("perf_velocityCurve");
+    p.octaveShift     = (int) value ("global_octaveShift");
+    p.transpose       = (int) value ("global_transpose");
+    p.oscSync         = value ("osc_sync") > 0.5f;
+    p.crossMod        = value ("osc_crossMod");
+    p.subLevel        = value ("osc_subLevel");
+    p.filterFm        = value ("vcf_filterFm");
+
     return p;
 }
 
@@ -292,6 +317,23 @@ void Type55AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
 
     for (auto channel = numInputChannels; channel < numOutputChannels; ++channel)
         buffer.clear (channel, 0, buffer.getNumSamples());
+
+    const auto channelFilter = (int) value ("global_midiChannel");
+
+    if (channelFilter > 0)
+    {
+        juce::MidiBuffer filtered;
+
+        for (const auto metadata : midiMessages)
+        {
+            const auto message = metadata.getMessage();
+
+            if (message.getChannel() == channelFilter)
+                filtered.addEvent (message, metadata.samplePosition);
+        }
+
+        midiMessages.swapWith (filtered);
+    }
 
     keyboardState.processNextMidiBuffer (midiMessages, 0, buffer.getNumSamples(), true);
 

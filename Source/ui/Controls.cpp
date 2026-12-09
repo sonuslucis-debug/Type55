@@ -201,3 +201,142 @@ void MetalButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
     g.setFont (type55::ui::font (6.2f, true));
     g.drawText (getButtonText(), area, juce::Justification::centred, false);
 }
+
+ParamSliderH::ParamSliderH (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID)
+    : parameter (parameterFor (state, parameterID)),
+      attachment (*parameter,
+                  [this] (float newValue)
+                  {
+                      value = newValue;
+                      repaint();
+                  })
+{
+    attachment.sendInitialUpdate();
+    setMouseCursor (juce::MouseCursor::LeftRightResizeCursor);
+}
+
+void ParamSliderH::paint (juce::Graphics& g)
+{
+    const auto area = getLocalBounds().toFloat();
+    const auto trackY = area.getCentreY() - 2.5f;
+
+    juce::Rectangle<float> track (area.getX(), trackY, area.getWidth(), 5.0f);
+
+    juce::ColourGradient trackGradient (juce::Colour (0xffb8b2a5), 0.0f, track.getY(),
+                                        juce::Colour (0xff837e73), 0.0f, track.getBottom(), false);
+    trackGradient.addColour (0.45, juce::Colour (0xffa09a8e));
+    g.setGradientFill (trackGradient);
+    g.fillRoundedRectangle (track, 2.5f);
+
+    g.setColour (juce::Colour (0xff242527));
+    g.fillRoundedRectangle (track.reduced (3.0f, 1.5f), 1.0f);
+
+    const auto range = parameter != nullptr ? parameter->getNormalisableRange() : juce::NormalisableRange<float>();
+    const auto proportion = range.convertTo0to1 (value);
+
+    const auto capX = area.getX() + juce::jlimit (0.0f, 1.0f, proportion)
+                                      * (area.getWidth() - 10.0f);
+
+    juce::Rectangle<float> cap (capX, area.getY() + 1.0f, 10.0f, area.getHeight() - 2.0f);
+
+    juce::ColourGradient capGradient (juce::Colour (0xffddd7c9), 0.0f, cap.getY(),
+                                      juce::Colour (0xff726d63), 0.0f, cap.getBottom(), false);
+    capGradient.addColour (0.36, juce::Colour (0xffbdb7aa));
+    g.setGradientFill (capGradient);
+    g.fillRoundedRectangle (cap, 2.0f);
+
+    g.setColour (juce::Colour (0xff575349));
+    g.drawRoundedRectangle (cap.reduced (0.5f), 2.0f, 1.0f);
+}
+
+void ParamSliderH::setFromPosition (float x)
+{
+    if (parameter == nullptr)
+        return;
+
+    const auto area = getLocalBounds().toFloat();
+    const auto proportion = juce::jlimit (0.0f, 1.0f, x / juce::jmax (1.0f, area.getWidth()));
+    const auto newValue = parameter->getNormalisableRange().convertFrom0to1 (proportion);
+
+    attachment.setValueAsPartOfGesture (newValue);
+}
+
+void ParamSliderH::mouseDown (const juce::MouseEvent& event)
+{
+    attachment.beginGesture();
+    setFromPosition (event.position.x);
+}
+
+void ParamSliderH::mouseDrag (const juce::MouseEvent& event)
+{
+    setFromPosition (event.position.x);
+}
+
+void ParamSliderH::mouseUp (const juce::MouseEvent&)
+{
+    attachment.endGesture();
+}
+
+ParamStepper::ParamStepper (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID,
+                            bool showOmniWhenZero)
+    : parameter (parameterFor (state, parameterID)),
+      attachment (*parameter,
+                  [this] (float newValue)
+                  {
+                      value = newValue;
+                      repaint();
+                  }),
+      omniAtZero (showOmniWhenZero)
+{
+    attachment.sendInitialUpdate();
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+}
+
+void ParamStepper::paint (juce::Graphics& g)
+{
+    const auto area = getLocalBounds().toFloat();
+
+    g.setColour (juce::Colour (0xff8e8a80));
+    g.drawRoundedRectangle (area.reduced (0.5f), 2.0f, 1.0f);
+
+    juce::ColourGradient body (juce::Colour (0xffded9ce), 0.0f, area.getY(),
+                               juce::Colour (0xffc6c1b5), 0.0f, area.getBottom(), false);
+    g.setGradientFill (body);
+    g.fillRoundedRectangle (area.reduced (0.5f), 2.0f);
+
+    g.setColour (juce::Colour (0xff5a5c5e));
+    g.setFont (type55::ui::font (7.0f, true));
+    g.drawText ("-", area.withWidth (16.0f), juce::Justification::centred, false);
+    g.drawText ("+", area.withTrimmedLeft (area.getWidth() - 16.0f),
+                juce::Justification::centred, false);
+
+    juce::String text;
+
+    if (omniAtZero && value < 0.5f)
+        text = "OMNI";
+    else if (parameter != nullptr)
+        text = parameter->getText (parameter->convertTo0to1 (value), 8);
+    else
+        text = juce::String ((int) value);
+
+    g.setColour (juce::Colour (0xff2f3134));
+    g.setFont (type55::ui::font (6.6f, true));
+    g.drawText (text, area.reduced (16.0f, 0.0f), juce::Justification::centred, false);
+}
+
+void ParamStepper::nudge (int direction)
+{
+    if (parameter == nullptr)
+        return;
+
+    const auto range = parameter->getNormalisableRange();
+    const auto interval = range.interval > 0.0f ? range.interval : 1.0f;
+    const auto newValue = juce::jlimit (range.start, range.end, value + (float) direction * interval);
+
+    attachment.setValueAsCompleteGesture (newValue);
+}
+
+void ParamStepper::mouseDown (const juce::MouseEvent& event)
+{
+    nudge (event.position.x < (float) getWidth() * 0.5f ? -1 : 1);
+}

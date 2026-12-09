@@ -44,7 +44,15 @@ public:
         reset();
     }
 
-    void reset() noexcept { phase = 0.0; }
+    void reset() noexcept { phase = 0.0; wrapped = false; }
+
+    // True once after a phase wrap, for oscillator hard sync.
+    bool consumeWrap() noexcept
+    {
+        const auto result = wrapped;
+        wrapped = false;
+        return result;
+    }
 
     float process (float frequencyHz, int wave, float pulseWidth) noexcept
     {
@@ -52,7 +60,10 @@ public:
 
         phase += dt;
         if (phase >= 1.0)
+        {
             phase -= 1.0;
+            wrapped = true;
+        }
 
         const auto t = (float) phase;
 
@@ -82,6 +93,7 @@ public:
 
 private:
     double phase = 0.0;
+    bool wrapped = false;
     double sampleRate = 44100.0;
 };
 

@@ -43,6 +43,10 @@ void Engine::reset()
     autoBendValue = 0.0f;
     midiPitchBend = 0.0f;
     midiModWheel = 0.0f;
+    aftertouch = 0.0f;
+    shapedVelocity = 1.0f;
+    lastOsc2 = 0.0f;
+    subPhase = 0.0;
     driftPhase1 = driftPhase2 = 0.0;
 }
 
@@ -62,6 +66,9 @@ void Engine::process (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) 
 
     if (numChannels > 1)
         channels[1] = buffer.getWritePointer (1);
+
+    if (currentNote >= 0)
+        updateTargetPitch();
 
     int position = 0;
 
@@ -133,6 +140,12 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
     const auto brilliance2 = (params.brillianceTarget == 0 || params.brillianceTarget == 2)
                                  ? params.brilliance * 3.0f : 0.0f;
 
+    const auto velocityGain = 1.0f - params.velocityToVca + params.velocityToVca * shapedVelocity;
+    const auto velocityOctaves = params.velocityToVcf * (shapedVelocity - 0.5f) * 4.0f;
+    const auto aftertouchOctaves = params.aftertouchToVcf * aftertouch * 4.0f;
+    const auto aftertouchLfo = params.aftertouchToLfo * aftertouch * 0.20f;
+    const auto crossModRatio = (float) std::exp2 (params.crossMod * lastOsc2 * 2.0f / 12.0f);
+
     for (int i = 0; i < numSamples; ++i)
     {
         currentFreq += (targetFreq - currentFreq) * glideCoefLocal;
@@ -160,13 +173,14 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
         const auto pw2 = juce::jlimit (0.05f, 0.95f,
                                        params.vco2.pw + lfoValue * params.lfo.pwm * 0.4f);
 
-        const auto pitchLfo = lfoValue * (params.lfo.pitch * 0.10f + modDepth * 0.05f);
+        const auto pitchLfo = lfoValue * (params.lfo.pitch * 0.10f + modDepth * 0.05f + aftertouchLfo);
 
         const auto freq1 = (float) voicedFreq * (float) footageRatios[params.vco1.footage]
                              * (float) std::exp2 ((params.vco1.tune
                                                    + pitchLfo
                                                    + params.vco1.autoBend * 2.0f * autoBendValue
-                                                   + drift1 / 100.0f) / 12.0f);
+                                                   + drift1 / 100.0f) / 12.0f)
+                             * crossModRatio;
         const auto freq2 = (float) voicedFreq * (float) footageRatios[params.vco2.footage]
                              * (float) std::exp2 ((params.vco2.tune
                                                    + pitchLfo
@@ -176,31 +190,54 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
         const auto osc1 = params.vco1.on ? vco1.process (freq1, params.vco1.wave, pw1)
                                              * params.vco1.level
                                          : 0.0f;
+
+        if (params.oscSync && vco1.consumeWrap())
+            vco2.reset();
+
         const auto osc2 = params.vco2.on ? vco2.process (freq2, params.vco2.wave, pw2)
                                              * params.vco2.level
                                          : 0.0f;
+
+        lastOsc2 = osc2;
+
+        subPhase += (double) (freq1 * 0.5f) / sampleRate;
+
+        if (subPhase >= 1.0)
+            subPhase -= 1.0;
+
+        const auto sub = (subPhase < 0.5 ? 1.0f : -1.0f) * params.subLevel * 0.5f;
 
         const auto noise = (noiseRandom.nextFloat() * 2.0f - 1.0f) * params.mix.noise;
 
         const auto in1 = osc1 * params.mix.vco1ToVcf1
                        + osc2 * params.mix.vco2ToVcf1
+                       + sub
                        + noise;
         const auto in2 = osc1 * params.mix.vco1ToVcf2
                        + osc2 * params.mix.vco2ToVcf2
+                       + sub
                        + (noiseRandom.nextFloat() * 2.0f - 1.0f) * params.mix.noiseToVcf2;
+
+        const auto filterFmOctaves = params.filterFm * lastOsc2 * 2.0f;
 
         const auto cutoff1 = params.vcf1.cutoff
                                * std::exp2 (params.vcf1.envAmount
                                                 * (params.vcf1.envSource == 0 ? env1 : env2) * 6.0f
                                             + params.vcf1.lfoAmount * lfoValue * 2.0f
                                             + params.vcf1.keyTrack * (pitchNote - 60.0f) / 12.0f
-                                            + brilliance1);
+                                            + brilliance1
+                                            + velocityOctaves
+                                            + aftertouchOctaves
+                                            + filterFmOctaves);
         const auto cutoff2 = params.vcf2.cutoff
                                * std::exp2 (params.vcf2.envAmount
                                                 * (params.vcf2.envSource == 0 ? env1 : env2) * 6.0f
                                             + params.vcf2.lfoAmount * lfoValue * 2.0f
                                             + params.vcf2.keyTrack * (pitchNote - 60.0f) / 12.0f
-                                            + brilliance2);
+                                            + brilliance2
+                                            + velocityOctaves
+                                            + aftertouchOctaves
+                                            + filterFmOctaves);
 
         const auto filtered1 = params.vcf1.on
                                    ? vcf1.process (in1, cutoff1, params.vcf1.resonance,
@@ -216,14 +253,14 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
                                  + (1.0f - params.vca1.initial)
                                        * (params.vca1.egSource == 0 ? env1 : env2))
                                     * (1.0f - params.vca1.lfoAmount * (0.5f + 0.5f * lfoValue))
-                                    * params.vca1.level
+                                    * params.vca1.level * velocityGain
                               : 0.0f;
         const auto amp2 = params.vca2.on
                               ? (params.vca2.initial
                                  + (1.0f - params.vca2.initial)
                                        * (params.vca2.egSource == 0 ? env1 : env2))
                                     * (1.0f - params.vca2.lfoAmount * (0.5f + 0.5f * lfoValue))
-                                    * params.vca2.level
+                                    * params.vca2.level * velocityGain
                               : 0.0f;
 
         const auto vca1Signal = filtered1 * amp1;
@@ -270,6 +307,14 @@ void Engine::handleMidi (const juce::MidiMessage& message) noexcept
     {
         midiModWheel = (float) message.getControllerValue() / 127.0f;
     }
+    else if (message.isChannelPressure())
+    {
+        aftertouch = (float) message.getChannelPressureValue() / 127.0f;
+    }
+    else if (message.isAftertouch())
+    {
+        aftertouch = (float) message.getAfterTouchValue() / 127.0f;
+    }
     else if (message.isAllNotesOff() || message.isAllSoundOff())
     {
         allNotesOff();
@@ -287,11 +332,14 @@ void Engine::noteOn (int note, float newVelocity) noexcept
 
     velocity = juce::jlimit (0.0f, 1.0f, newVelocity);
 
+    shapedVelocity = params.velocityCurve == 1 ? velocity * velocity
+                     : params.velocityCurve == 2 ? std::sqrt (velocity)
+                                                 : velocity;
+
     const auto wasGated = gate;
 
     currentNote = selectNote();
     gate = true;
-    pitchNote = (float) currentNote;
 
     if (! wasGated)
     {
@@ -326,7 +374,6 @@ void Engine::noteOff (int note) noexcept
     else
     {
         currentNote = next;
-        pitchNote = (float) next;
         updateTargetPitch();
     }
 }
@@ -358,7 +405,11 @@ int Engine::selectNote() const noexcept
 void Engine::updateTargetPitch() noexcept
 {
     if (currentNote >= 0)
-        targetFreq = 440.0 * std::exp2 ((currentNote - 69.0) / 12.0);
+    {
+        const auto played = currentNote + params.octaveShift * 12 + params.transpose;
+        pitchNote = (float) played;
+        targetFreq = 440.0 * std::exp2 ((played - 69.0) / 12.0);
+    }
 }
 
 } // namespace type55

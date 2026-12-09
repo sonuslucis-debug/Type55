@@ -33,13 +33,17 @@ Faceplate::Faceplate (Type55AudioProcessor& processorToUse)
     : processorRef (processorToUse),
       keyboard (processorToUse.getKeyboardState()),
       meterLeft (std::make_unique<MeterDisplay> (processorToUse, 1)),
-      meterRight (std::make_unique<MeterDisplay> (processorToUse, 2))
+      meterRight (std::make_unique<MeterDisplay> (processorToUse, 2)),
+      overlay (std::make_unique<ExtendedOverlay> (processorToUse))
 {
     setLookAndFeel (&lookAndFeel);
     addAndMakeVisible (keyboard);
     addAndMakeVisible (*meterLeft);
     addAndMakeVisible (*meterRight);
     addAndMakeVisible (extendedButton);
+
+    addChildComponent (*overlay);
+    extendedButton.onClick = [this] { overlay->open(); };
 
     buildSections();
 }
@@ -220,6 +224,8 @@ void Faceplate::resized()
 
     extendedButton.setBounds (juce::roundToInt (faceX + 1118.0f),
                               juce::roundToInt (faceY + 92.0f), 62, 17);
+
+    overlay->setBounds (getLocalBounds());
 }
 
 juce::Rectangle<float> Faceplate::keybedArea() const
