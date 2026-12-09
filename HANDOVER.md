@@ -14,7 +14,7 @@ Read this first, then `docs/CS15-Viability-Study.md` for the full technical/feas
 Start a fresh session in:
 
 ```
-D:\Programming\OpenCode\Yamaha CS-15 VST
+D:\Programming\OpenCode\Type 55
 ```
 
 Then give the agent the **kickoff prompt** in section 12. The agent should:
@@ -24,7 +24,9 @@ Then give the agent the **kickoff prompt** in section 12. The agent should:
 3. Build the project in the phase order in section 9.
 4. Keep the **sound engine** as the priority; UI and extras come after a working mono voice.
 
-The project is currently **not a git repository**. Initialise git before coding and add a `.gitignore` (section 8.5).
+The project is a git repository on `main`, with the private remote
+`sonuslucis-debug/Type55`. Build output, `external/` and the local reference photos are ignored
+(section 8.5).
 
 ---
 
@@ -78,7 +80,7 @@ Prioritise those over cosmetic details.
 | Item | Value |
 |---|---|
 | OS | Windows (win32) |
-| Workspace | `D:\Programming\OpenCode\Yamaha CS-15 VST` |
+| Workspace | `D:\Programming\OpenCode\Type 55` |
 | Shell | PowerShell (OpenCode shell tool) |
 | Git | 2.50.1.windows.1 |
 | Python | 3.14.7 |
@@ -136,7 +138,7 @@ The machine already has Cardinal, Cherry Audio, DecentSampler, MeldaProduction, 
 ## 4. What already exists in the project
 
 ```
-D:\Programming\OpenCode\Yamaha CS-15 VST\
+D:\Programming\OpenCode\Type 55\
 ├── docs\
 │   ├── CS15-Viability-Study.md     # full feasibility/technical study
 │   └── Type55-Layout-Spec.md       # locked visual identity + panel layout
@@ -337,7 +339,7 @@ Source/
   PluginProcessor.h / .cpp      # APVTS, MIDI, engine ownership, state
   PluginEditor.h / .cpp         # main UI, tabs, keyboard, preset bar
   dsp/
-    CS15Engine.h / .cpp         # voice/channel engine, routing, note handling
+    Type55Engine.h / .cpp         # voice/channel engine, routing, note handling
     Oscillator.h                # VCO model (PolyBLEP/ADAA, reset pulse)
     SVF.h                       # TPT state-variable filter + saturation
     ADSR.h                      # ADSR with 5x range and bend
@@ -354,7 +356,7 @@ Source/
     PresetManager.h / .cpp      # JSON load/save, user folder, metadata
 ```
 
-Keep the DSP code free of JUCE GUI dependencies where practical. `CS15Engine` should be testable offline (render a buffer, no editor).
+Keep the DSP code free of JUCE GUI dependencies where practical. `Type55Engine` should be testable offline (render a buffer, no editor).
 
 ### 6.2 Signal flow (authentic core)
 
@@ -420,11 +422,11 @@ fx_reverbMix, fx_reverbSize, fx_reverbDamp, fx_drive
 
 ### 6.5 Preset model
 
-Use a versioned JSON file, e.g. `MyBass.cs15p.json` (or `.cs15p` with JSON inside):
+Use a versioned JSON file, e.g. `MyBass.t55p.json` (or `.t55p` with JSON inside):
 
 ```json
 {
-  "format": "CS15Preset",
+  "format": "Type55Preset",
   "formatVersion": 1,
   "engineVersion": "0.1.0",
   "meta": {
@@ -594,44 +596,46 @@ k = 1 / Q          // damping
 
 ```cmake
 cmake_minimum_required(VERSION 3.22)
-project(CS15 VERSION 0.1.0 LANGUAGES CXX)
+project(Type55 VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_subdirectory(external/JUCE)
 
-juce_add_plugin(CS15
-    COMPANY_NAME "Personal"
+juce_add_plugin(Type55
+    COMPANY_NAME "Sonus Lucis"
+    BUNDLE_ID "com.sonuslucis.type55"
+    VERSION 0.1.0
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     COPY_PLUGIN_AFTER_BUILD FALSE
-    PLUGIN_MANUFACTURER_CODE "Pers"
-    PLUGIN_CODE "Cs15"
+    PLUGIN_MANUFACTURER_CODE "Snus"
+    PLUGIN_CODE "Ty55"
     FORMATS VST3 Standalone
     PRODUCT_NAME "Type 55"
 )
 
-juce_generate_juce_header(CS15)
+juce_generate_juce_header(Type55)
 
-target_sources(CS15 PRIVATE
+target_sources(Type55 PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
-    Source/dsp/CS15Engine.cpp
+    Source/dsp/Type55Engine.cpp
     Source/dsp/Effects.cpp
 )
 
-target_compile_definitions(CS15 PRIVATE
+target_compile_definitions(Type55 PRIVATE
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_DISPLAY_SPLASH_SCREEN=0
 )
 
-target_link_libraries(CS15 PRIVATE
+target_link_libraries(Type55 PRIVATE
     juce::juce_audio_utils
     juce::juce_dsp
     juce::juce_gui_extra
@@ -661,8 +665,8 @@ if errorlevel 1 exit /b 1
 
 echo.
 echo Build complete.
-echo VST3:       build\CS15_artefacts\Release\VST3\
-echo Standalone: build\CS15_artefacts\Release\Standalone\
+echo VST3:       build\Type55_artefacts\Release\VST3\
+echo Standalone: build\Type55_artefacts\Release\Standalone\
 ```
 
 Run from PowerShell:
@@ -676,8 +680,8 @@ cmd /c build.bat
 Exact names depend on `PRODUCT_NAME` and JUCE's artefact naming:
 
 ```
-build\CS15_artefacts\Release\VST3\Type 55.vst3
-build\CS15_artefacts\Release\Standalone\Type 55.exe
+build\Type55_artefacts\Release\VST3\Type 55.vst3
+build\Type55_artefacts\Release\Standalone\Type 55.exe
 ```
 
 If the paths differ, search:
@@ -699,7 +703,7 @@ Get-ChildItem build -Recurse -Filter "*.exe" | Select-Object -ExpandProperty Ful
 8. Test extreme settings: max resonance, fastest envelopes, audio-rate LFO, preset changes.
 9. Optional: `pluginval` for VST3 validation.
 
-### 8.5 `.gitignore` (if initialising git)
+### 8.5 `.gitignore` (in place)
 
 ```gitignore
 build/
@@ -874,7 +878,7 @@ Until then, describe the instrument as **"inspired by / modelled on the CS-15"**
 
 ## 12. Fresh-session kickoff prompt
 
-Paste this into a new OpenCode session started in `D:\Programming\OpenCode\Yamaha CS-15 VST`:
+Paste this into a new OpenCode session started in `D:\Programming\OpenCode\Type 55`:
 
 > Read `HANDOVER.md`, `docs/CS15-Viability-Study.md` and `docs/Type55-Layout-Spec.md` first. We are building the personal CS-15-inspired VST3 + standalone instrument described there, named **Type 55**, with a locked faceplate layout. JUCE 8.0.9 is already cloned at `external/JUCE`; the toolchain is MSVC 14.51 + CMake 4.3.1 + Ninja under `C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools`. Start with **Phase 1**: create `CMakeLists.txt`, `build.bat`, `.gitignore`, `Source/PluginProcessor.*`, `Source/PluginEditor.*`, and a minimal silent engine, then build Release with `cmd /c build.bat` and verify the VST3 loads in REAPER (`D:\Audio\reaper.exe`). Then implement **Phase 2** (authentic mono voice: 2 VCOs, 2 SVFs, 2 VCAs, 2 ADSRs, LFO, noise/ext, routing, mono note handling, basic UI). Build the editor from the locked layout spec — do not improvise positions or colours; put Extended features in the overlay specified there. Prioritise sound over UI polish, keep a Vintage vs Extended split, and do not use Yamaha trademarks in the product name. Ask me before making large scope decisions.
 
@@ -883,7 +887,7 @@ Paste this into a new OpenCode session started in `D:\Programming\OpenCode\Yamah
 ## 13. Quick reference: key paths
 
 ```
-Project:            D:\Programming\OpenCode\Yamaha CS-15 VST
+Project:            D:\Programming\OpenCode\Type 55
 Study:              docs\CS15-Viability-Study.md
 JUCE:               external\JUCE  (8.0.9)
 VS Code:            D:\Programming\Microsoft VS Code\bin\code.cmd
