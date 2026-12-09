@@ -310,41 +310,37 @@ void Faceplate::paintHeader (juce::Graphics& g)
     g.setColour (juce::Colours::white.withAlpha (0.62f));
     g.drawHorizontalLine ((int) headerBottom + 1, faceX, faceX + faceWidth);
 
-    const auto brandZone = juce::Rectangle<float> (faceX + PanelMetrics::headerPadding,
-                                                   faceY + 20.0f, 400.0f, 104.0f);
-    const auto brandCentre = brandZone.getCentreX();
-    const auto brandTop = faceY + 34.0f;
+    const auto left = faceX + PanelMetrics::headerPadding;
+
+    // The brand lockup is vertically centred on the program window (which spans
+    // faceY+36 .. faceY+88), so the wordmark occupies exactly the same band.
+    const auto brandTop = faceY + 18.0f;
 
     g.setColour (Palette::legendMuted);
     g.setFont (type55::ui::font (8.0f, true));
     g.drawText (utf8 ("STUDIO INSTRUMENT \xc2\xb7 1978"),
-                juce::Rectangle<float> (brandZone.getX(), brandTop, brandZone.getWidth(), 12.0f),
-                juce::Justification::centred, false);
+                juce::Rectangle<float> (left, brandTop, 400.0f, 12.0f),
+                juce::Justification::centredLeft, false);
 
-    const auto wordTop = brandTop + 20.0f;
+    const auto wordTop = brandTop + 18.0f;
     const auto wordFont = type55::ui::font (49.0f);
     const auto typeWidth = type55::ui::textWidth (wordFont, "TYPE");
-    const auto numberWidth = type55::ui::textWidth (wordFont, "55");
-    const auto wordGap = 0.30f * 49.0f;
-    const auto wordStart = brandCentre - (typeWidth + wordGap + numberWidth) * 0.5f;
 
     g.setColour (Palette::ink);
     g.setFont (wordFont);
-    g.drawText ("TYPE", juce::Rectangle<float> (wordStart, wordTop, typeWidth + 2.0f, 52.0f),
+    g.drawText ("TYPE", juce::Rectangle<float> (left, wordTop, 220.0f, 52.0f),
                 juce::Justification::centredLeft, false);
 
     g.setColour (Palette::ink.withAlpha (0.92f));
     g.drawText ("55",
-                juce::Rectangle<float> (wordStart + typeWidth + wordGap, wordTop,
-                                        numberWidth + 2.0f, 52.0f),
+                juce::Rectangle<float> (left + typeWidth + 0.30f * 49.0f, wordTop, 90.0f, 52.0f),
                 juce::Justification::centredLeft, false);
 
     g.setColour (Palette::sub);
     g.setFont (type55::ui::font (8.5f));
     g.drawText ("TWO-CHANNEL ANALOGUE SYNTHESIZER",
-                juce::Rectangle<float> (brandZone.getX(), wordTop + 60.0f,
-                                        brandZone.getWidth(), 12.0f),
-                juce::Justification::centred, false);
+                juce::Rectangle<float> (left, wordTop + 60.0f, 400.0f, 12.0f),
+                juce::Justification::centredLeft, false);
 
     paintProgramWindow (g);
     paintUtility (g);
