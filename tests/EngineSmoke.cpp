@@ -131,6 +131,108 @@ int main()
 
     check (highCrossings > lowCrossings, "higher notes run at a higher frequency");
 
+    // Attack time must shape the onset.
+    auto onsetRms = [&] (float attackSeconds, int blocks)
+    {
+        engine.reset();
+
+        type55::Params p;
+        p.eg1.attack = attackSeconds;
+        engine.setParams (p);
+
+        juce::MidiBuffer on;
+        on.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+
+        buffer.clear();
+        engine.process (buffer, on);
+
+        for (int block = 1; block < blocks; ++block)
+        {
+            buffer.clear();
+            engine.process (buffer, empty);
+        }
+
+        return rmsOf (buffer);
+    };
+
+    const auto fastAttack = onsetRms (0.002f, 10);
+    const auto slowAttack = onsetRms (2.0f, 10);
+
+    check (slowAttack < fastAttack * 0.4f, "attack time shapes the onset");
+
+    // Sustain level must be audible while held.
+    auto sustainRmsFor = [&] (float sustain)
+    {
+        engine.reset();
+
+        type55::Params p;
+        p.eg1.attack = 0.005f;
+        p.eg1.decay = 0.05f;
+        p.eg1.sustain = sustain;
+        engine.setParams (p);
+
+        juce::MidiBuffer on;
+        on.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+        buffer.clear();
+        engine.process (buffer, on);
+
+        for (int block = 0; block < 40; ++block)
+        {
+            buffer.clear();
+            engine.process (buffer, empty);
+        }
+
+        return rmsOf (buffer);
+    };
+
+    check (sustainRmsFor (1.0f) > sustainRmsFor (0.1f) * 2.0f,
+           "sustain level changes the held level");
+
+    // VCA INITIAL is a deliberate drone: audible with no note, silent at zero.
+    auto droneRms = [&] (float initialLevel)
+    {
+        engine.reset();
+
+        type55::Params p;
+        p.vca1.initial = initialLevel;
+        engine.setParams (p);
+
+        for (int block = 0; block < 10; ++block)
+        {
+            buffer.clear();
+            engine.process (buffer, empty);
+        }
+
+        return rmsOf (buffer);
+    };
+
+    check (droneRms (0.0f) < 1.0e-6f, "no drone when INITIAL is zero");
+    check (droneRms (0.4f) > 0.005f, "INITIAL drones without a note");
+
+    // A note-on with velocity 0 must release the voice.
+    engine.reset();
+
+    type55::Params releaseParams;
+    engine.setParams (releaseParams);
+
+    juce::MidiBuffer press;
+    press.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+    buffer.clear();
+    engine.process (buffer, press);
+
+    juce::MidiBuffer zeroVelocity;
+    zeroVelocity.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 0), 0);
+    buffer.clear();
+    engine.process (buffer, zeroVelocity);
+
+    for (int block = 0; block < 400; ++block)
+    {
+        buffer.clear();
+        engine.process (buffer, empty);
+    }
+
+    check (rmsOf (buffer) < 1.0e-4f, "note-on velocity 0 releases the voice");
+
     std::printf ("\n%s\n", failures == 0 ? "ALL CHECKS PASSED" : "CHECKS FAILED");
     return failures == 0 ? 0 : 1;
 }

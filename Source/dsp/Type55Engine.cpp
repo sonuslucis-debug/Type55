@@ -82,6 +82,11 @@ void Engine::process (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) 
 
 void Engine::render (float* const* channels, int numChannels, int startSample, int numSamples) noexcept
 {
+    eg1.set (params.eg1.attack, params.eg1.decay, params.eg1.sustain, params.eg1.release,
+             params.eg1.range5x);
+    eg2.set (params.eg2.attack, params.eg2.decay, params.eg2.sustain, params.eg2.release,
+             params.eg2.range5x);
+
     const auto masterTuneRatio = (float) std::exp2 (params.masterTuneCents / 1200.0f);
     const auto bend = juce::jlimit (-1.0f, 1.0f, params.pitchWheel + midiPitchBend);
     const auto bendRatio = (float) std::exp2 (bend * params.pitchBendRange / 12.0f);
