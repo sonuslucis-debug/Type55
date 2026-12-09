@@ -25,7 +25,8 @@ juce_add_plugin(Type55
 
 juce_add_binary_data(Type55BinaryData
     SOURCES
-        mockups/fonts/Montserrat.ttf
+        mockups/fonts/MontserratMedium.ttf
+        mockups/fonts/MontserratSemiBold.ttf
 )
 
 target_sources(Type55 PRIVATE

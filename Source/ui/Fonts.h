@@ -7,19 +7,20 @@
 namespace type55::ui
 {
 
-inline juce::Typeface::Ptr montserrat()
+inline juce::Typeface::Ptr montserrat (bool bold = false)
 {
-    static juce::Typeface::Ptr typeface = juce::Typeface::createSystemTypefaceFor (
-        BinaryData::Montserrat_ttf, BinaryData::Montserrat_ttfSize);
+    static auto medium = juce::Typeface::createSystemTypefaceFor (
+        BinaryData::MontserratMedium_ttf, BinaryData::MontserratMedium_ttfSize);
 
-    return typeface;
+    static auto semiBold = juce::Typeface::createSystemTypefaceFor (
+        BinaryData::MontserratSemiBold_ttf, BinaryData::MontserratSemiBold_ttfSize);
+
+    return bold ? semiBold : medium;
 }
 
 inline juce::Font font (float height, bool bold = false)
 {
-    return juce::Font (juce::FontOptions (montserrat())
-                           .withHeight (height)
-                           .withStyle (bold ? "Bold" : "Regular"));
+    return juce::Font (juce::FontOptions (montserrat (bold)).withHeight (height));
 }
 
 inline float textWidth (const juce::Font& typeface, const juce::String& text)

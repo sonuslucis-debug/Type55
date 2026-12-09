@@ -125,9 +125,13 @@ void Section::resized()
                                                .withCentre ({ faderCentreX,
                                                               headerHeight + faderHeight * 0.5f })
                                                .toNearestInt());
-                item.labelBounds = juce::Rectangle<float> (faderCentreX - faderWidth * 0.5f,
+
+                const auto labelWidth = faderWidth > 0.0f ? faderWidth : cellWidth;
+                const auto labelX = faderWidth > 0.0f ? faderCentreX - faderWidth * 0.5f : cellX;
+
+                item.labelBounds = juce::Rectangle<float> (labelX,
                                                            headerHeight + faderHeight + labelGap,
-                                                           faderWidth,
+                                                           labelWidth,
                                                            labelHeight * 2.0f)
                                        .toNearestInt();
                 break;
@@ -169,10 +173,11 @@ void Section::paint (juce::Graphics& g)
     const auto bounds = getLocalBounds().toFloat();
     const auto width = bounds.getWidth();
 
-    // Section wash: accent at the top fading out.
+    // Section wash: accent at the top, fading out near the bottom of the section.
     juce::ColourGradient wash (washStart, 0.0f, 0.0f,
-                               washEnd, 0.0f, bounds.getHeight() * 0.58f, false);
-    wash.addColour (1.0, washStart.withAlpha (0.0f));
+                               washStart.withAlpha (0.0f), 0.0f, bounds.getHeight(), false);
+    wash.addColour (0.58, washEnd);
+    wash.addColour (0.96, washStart.withAlpha (0.0f));
     g.setGradientFill (wash);
     g.fillRect (bounds);
 
@@ -184,11 +189,17 @@ void Section::paint (juce::Graphics& g)
     g.setColour (accent.withAlpha (0.9f));
     g.fillRect (padX, 15.0f, 4.0f, 13.0f);
 
-    g.setColour (Palette::title);
+    const auto titleArea = juce::Rectangle<float> (padX + 9.0f, 12.0f,
+                                                   width - padX * 3.0f, 20.0f);
+
     g.setFont (type55::ui::font (13.0f, true));
-    g.drawText (title,
-                juce::Rectangle<float> (padX + 9.0f, 12.0f, width - padX * 3.0f, 20.0f),
+
+    g.setColour (juce::Colours::white.withAlpha (0.8f));
+    g.drawText (title, titleArea.translated (0.0f, 1.0f),
                 juce::Justification::centredLeft, false);
+
+    g.setColour (Palette::title);
+    g.drawText (title, titleArea, juce::Justification::centredLeft, false);
 
     g.setColour (accent);
     g.setFont (type55::ui::font (10.0f, true));
@@ -196,20 +207,30 @@ void Section::paint (juce::Graphics& g)
                 juce::Rectangle<float> (width - padX - 40.0f, 13.0f, 40.0f, 18.0f),
                 juce::Justification::centredRight, false);
 
-    // Labels.
+    // Labels: engraved look - light highlight below, dark legend on top.
     for (const auto& item : items)
     {
         if (item.label.isEmpty())
             continue;
 
         const auto twoLine = item.label.size() > 1;
-        g.setColour (Palette::legend);
-        g.setFont (type55::ui::font (twoLine ? 8.0f : 9.0f, true));
+        const auto labelFont = type55::ui::font (twoLine ? 9.0f : 10.0f, true);
+
+        auto drawLegend = [&] (const juce::String& text, juce::Rectangle<float> area)
+        {
+            g.setFont (labelFont);
+
+            g.setColour (juce::Colours::white.withAlpha (0.8f));
+            g.drawText (text, area.translated (0.0f, 1.0f),
+                        juce::Justification::centredTop, false);
+
+            g.setColour (juce::Colour (0xff303237));
+            g.drawText (text, area, juce::Justification::centredTop, false);
+        };
 
         if (! twoLine)
         {
-            g.drawText (item.label[0], item.labelBounds.toFloat(),
-                        juce::Justification::centredTop, false);
+            drawLegend (item.label[0], item.labelBounds.toFloat());
         }
         else
         {
@@ -217,9 +238,9 @@ void Section::paint (juce::Graphics& g)
             const auto lineHeight = area.getHeight() * 0.5f;
 
             for (int line = 0; line < item.label.size() && line < 2; ++line)
-                g.drawText (item.label[line],
-                            area.withY (area.getY() + lineHeight * (float) line).withHeight (lineHeight),
-                            juce::Justification::centredTop, false);
+                drawLegend (item.label[line],
+                            area.withY (area.getY() + lineHeight * (float) line)
+                                .withHeight (lineHeight));
         }
     }
 

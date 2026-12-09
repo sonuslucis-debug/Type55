@@ -63,8 +63,8 @@ void Faceplate::buildSections()
         auto* section = sections.add (new Section (state, lookAndFeel,
                                                    1 + index, "VCO " + voice,
                                                    accentVco,
-                                                   wash (accentVco, 0.20f),
-                                                   wash (accentVco, 0.075f),
+                                                   wash (accentVco, 0.26f),
+                                                   wash (accentVco, 0.10f),
                                                    3, 44.0f));
 
         section->setBounds ((int) faceX + index * 469, (int) faceY + 136, 469, 246);
@@ -81,8 +81,8 @@ void Faceplate::buildSections()
     {
         auto* mixer = sections.add (new Section (state, lookAndFeel, 3, "MIXER",
                                                  accentMixer,
-                                                 wash (accentMixer, 0.18f),
-                                                 wash (accentMixer, 0.065f),
+                                                 wash (accentMixer, 0.24f),
+                                                 wash (accentMixer, 0.09f),
                                                  6, 0.0f));
 
         mixer->setBounds ((int) faceX + 938, (int) faceY + 136, 530, 246);
@@ -103,8 +103,8 @@ void Faceplate::buildSections()
         auto* section = sections.add (new Section (state, lookAndFeel,
                                                    4 + index, "VCF " + filter,
                                                    accentVcf,
-                                                   wash (accentVcf, 0.19f),
-                                                   wash (accentVcf, 0.07f),
+                                                   wash (accentVcf, 0.25f),
+                                                   wash (accentVcf, 0.095f),
                                                    4, 0.0f));
 
         section->setBounds ((int) faceX + index * 438, (int) faceY + 382, 438, 246);
@@ -125,8 +125,8 @@ void Faceplate::buildSections()
         auto* section = sections.add (new Section (state, lookAndFeel,
                                                    6 + index, "VCA " + amplifier,
                                                    accentVca,
-                                                   wash (accentVca, 0.17f),
-                                                   wash (accentVca, 0.06f),
+                                                   wash (accentVca, 0.22f),
+                                                   wash (accentVca, 0.085f),
                                                    2, 44.0f));
 
         section->setBounds ((int) faceX + 876 + index * 296, (int) faceY + 382, 296, 246);
@@ -146,8 +146,8 @@ void Faceplate::buildSections()
         auto* section = sections.add (new Section (state, lookAndFeel,
                                                    8 + index, "EG " + envelope,
                                                    accentEg,
-                                                   wash (accentEg, 0.19f),
-                                                   wash (accentEg, 0.07f),
+                                                   wash (accentEg, 0.25f),
+                                                   wash (accentEg, 0.095f),
                                                    6, 0.0f));
 
         section->setBounds ((int) faceX + index * 387, (int) faceY + 628, 387, 246);
@@ -163,8 +163,8 @@ void Faceplate::buildSections()
     {
         auto* lfoSection = sections.add (new Section (state, lookAndFeel, 10, "LFO",
                                                       accentLfo,
-                                                      wash (accentLfo, 0.18f),
-                                                      wash (accentLfo, 0.06f),
+                                                      wash (accentLfo, 0.24f),
+                                                      wash (accentLfo, 0.085f),
                                                       4, 0.0f));
 
         lfoSection->setBounds ((int) faceX + 774, (int) faceY + 628, 398, 246);
@@ -182,8 +182,8 @@ void Faceplate::buildSections()
     {
         auto* performance = sections.add (new Section (state, lookAndFeel, 11, "PERFORMANCE",
                                                        accentPerf,
-                                                       wash (accentPerf, 0.16f),
-                                                       wash (accentPerf, 0.055f),
+                                                       wash (accentPerf, 0.21f),
+                                                       wash (accentPerf, 0.08f),
                                                        3, 0.0f));
 
         performance->setBounds ((int) faceX + 1172, (int) faceY + 628, 296, 246);

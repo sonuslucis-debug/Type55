@@ -299,9 +299,10 @@ Use these as the **Vintage** panel. Values are suggestions; verify against the s
 
 ### 5.4 Visual identity and panel layout (locked)
 
-The product is **Type 55**: brushed aluminium faceplate on a gunmetal chassis, dark engraved
+the product is **Type 55**: brushed aluminium faceplate on a gunmetal chassis, dark engraved
 legends, muted function colours, cream backlit VU meters, tape-machine faders and a 3-octave
-keybed with pitch/mod wheels. Montserrat throughout.
+keybed with pitch/mod wheels. Montserrat throughout (static instances at 500 and 600 embedded as
+binary data; the variable original stays in `mockups/fonts` for the HTML mockup).
 
 The faceplate is frozen at v1.0 in **`docs/Type55-Layout-Spec.md`**, which is the single source
 of truth for the editor:
