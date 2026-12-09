@@ -1,0 +1,1849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Type 55 — Panel Study</title>
+<style>
+  @font-face {
+    font-family: 'Montserrat';
+    src: url('fonts/Montserrat.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+  }
+
+  :root {
+    --ink: #26282b;
+    --engrave: #4b4d4f;
+    --oxblood: #7a2c28;
+    --amber: #d99a3e;
+    --plate: #d4cfc4;
+    --line: #a8a398;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    width: 1600px;
+    height: 1280px;
+    background: radial-gradient(1100px 680px at 50% 42%, #26282a 0%, #141516 55%, #090a0b 100%);
+    font-family: 'Montserrat', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .plugin {
+    width: 1520px;
+    background: #191a1c;
+    border-radius: 14px;
+    padding: 26px;
+    position: relative;
+    box-shadow:
+      0 50px 100px rgba(0, 0, 0, .7),
+      0 10px 30px rgba(0, 0, 0, .5),
+      0 0 0 1px #000,
+      inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+
+  .face {
+    position: relative;
+    border-radius: 7px;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(0deg,
+        rgba(255,255,255,.055) 0px,
+        rgba(255,255,255,.055) 1px,
+        rgba(0,0,0,.022) 1px,
+        rgba(0,0,0,.022) 2px),
+      linear-gradient(180deg, #dad7cf 0%, #cbc8bf 42%, #d4d1c8 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .85),
+      inset 0 -1px 0 rgba(0, 0, 0, .28),
+      0 3px 8px rgba(0, 0, 0, .4);
+  }
+
+  .face::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    opacity: .11;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+  }
+
+  .screw {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    z-index: 20;
+    background: radial-gradient(circle at 35% 30%, #bdb7aa, #736e64 58%, #3b3934 100%);
+    box-shadow: 0 1px 1px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .screw::after {
+    content: '';
+    position: absolute;
+    left: 1px; right: 1px; top: 3px;
+    height: 1px;
+    background: #2c2b27;
+    transform: rotate(-24deg);
+  }
+  .screw.tl { top: 9px; left: 9px; }
+  .screw.tr { top: 9px; right: 9px; }
+  .screw.bl { bottom: 9px; left: 9px; }
+  .screw.br { bottom: 9px; right: 9px; }
+
+  /* ---------- header ---------- */
+
+  .header {
+    height: 136px;
+    padding: 0 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 rgba(255,255,255,.62);
+    position: relative;
+    z-index: 2;
+  }
+
+  .brand { width: 400px; flex: none; }
+
+  .eyebrow {
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: .36em;
+    color: #6b6d6f;
+    margin-bottom: 9px;
+  }
+
+  .wordmark {
+    font-size: 49px;
+    line-height: .86;
+    font-weight: 500;
+    letter-spacing: .235em;
+    color: #242629;
+    text-shadow: 0 1px 0 rgba(255,255,255,.82);
+    white-space: nowrap;
+  }
+  .wordmark .num {
+    font-weight: 300;
+    margin-left: .30em;
+  }
+
+  .sub {
+    margin-top: 12px;
+    font-size: 8.5px;
+    font-weight: 500;
+    letter-spacing: .27em;
+    color: #56585b;
+  }
+
+  .program { width: 190px; flex: none; }
+  .prog-label {
+    font-size: 6.2px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    color: #6b6d6f;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .prog-window {
+    border: 1px solid #7b766b;
+    border-radius: 2px;
+    padding: 7px 10px 6px;
+    text-align: center;
+    background: linear-gradient(180deg, #1e1f21, #0f1011);
+    box-shadow:
+      inset 0 2px 5px #000,
+      0 1px 0 rgba(255,255,255,.5);
+  }
+  .prog-no {
+    display: block;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: .18em;
+    color: #dfa044;
+    text-shadow: 0 0 7px rgba(223,160,68,.55);
+  }
+  .prog-name {
+    display: block;
+    margin-top: 1px;
+    font-size: 6.8px;
+    font-weight: 500;
+    letter-spacing: .16em;
+    color: #b6b0a2;
+  }
+
+  .meters {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+  }
+  .meter-wrap { text-align: center; line-height: 0; }
+  .meter-label {
+    margin-top: 5px;
+    font-size: 7px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    color: #5c5e60;
+    line-height: 1.2;
+  }
+
+  .utility {
+    width: 64px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+  }
+  .power {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .power .led {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe0ac, #e08a2e 55%, #7a3f0e);
+    box-shadow: 0 0 9px rgba(224,138,46,.85), inset 0 0 2px #fff;
+  }
+  .power span {
+    font-size: 6.2px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    color: #5c5e60;
+  }
+
+  .ext-key {
+    font-family: inherit;
+    width: 62px;
+    height: 17px;
+    border-radius: 2px;
+    border: 1px solid #7c776d;
+    background: linear-gradient(180deg, #ddd7c9 0%, #c3bdae 55%, #aea89a 100%);
+    color: #3a3c3e;
+    font-size: 6.2px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    cursor: default;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.65),
+      0 1px 2px rgba(0,0,0,.28);
+  }
+
+  .plate {
+    width: 235px;
+    flex: none;
+    border: 1px solid #9c978c;
+    border-radius: 3px;
+    padding: 11px 12px 10px;
+    position: relative;
+    background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(0,0,0,.035));
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.65),
+      inset 0 -1px 0 rgba(0,0,0,.14);
+  }
+  .plate .big {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .23em;
+    color: #2b2d30;
+    margin-bottom: 6px;
+  }
+  .plate .rowline {
+    display: flex;
+    justify-content: space-between;
+    font-size: 6.8px;
+    font-weight: 500;
+    letter-spacing: .11em;
+    color: #4c4e50;
+    line-height: 1.8;
+  }
+  .plate .rowline .dim { color: #6a6c6e; }
+  .plate-screw {
+    position: absolute;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #b8b2a5, #6a655b 70%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .plate-screw.a { top: 4px; left: 4px; }
+  .plate-screw.b { bottom: 4px; right: 4px; }
+
+  /* ---------- rows ---------- */
+
+  .row {
+    display: grid;
+    height: 246px;
+    position: relative;
+    z-index: 2;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 rgba(255,255,255,.58);
+  }
+  .row1 { grid-template-columns: 460fr 460fr 520fr; }
+  .row2 { grid-template-columns: 430fr 430fr 290fr 290fr; }
+  .row3 { grid-template-columns: 380fr 380fr 390fr 290fr; border-bottom: none; box-shadow: none; }
+
+  .section {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0 9px 8px;
+    border-right: 1px solid var(--line);
+    box-shadow: 1px 0 0 rgba(255,255,255,.55);
+    background: linear-gradient(180deg, var(--wash) 0%, var(--wash-fade) 58%, rgba(255,255,255,0) 96%);
+  }
+  .section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--oxblood));
+    opacity: .58;
+    z-index: 1;
+  }
+  .section:last-child {
+    border-right: none;
+    box-shadow: none;
+  }
+
+  .row1 .section:nth-child(1),
+  .row1 .section:nth-child(2) { --accent: #5d7f6f; --wash: rgba(93,127,111,.20); --wash-fade: rgba(93,127,111,.075); }
+  .row1 .section:nth-child(3) { --accent: #4f7472; --wash: rgba(79,116,114,.18); --wash-fade: rgba(79,116,114,.065); }
+
+  .row2 .section:nth-child(1),
+  .row2 .section:nth-child(2) { --accent: #5f748c; --wash: rgba(95,116,140,.19); --wash-fade: rgba(95,116,140,.07); }
+  .row2 .section:nth-child(3),
+  .row2 .section:nth-child(4) { --accent: #6b7787; --wash: rgba(107,119,135,.17); --wash-fade: rgba(107,119,135,.06); }
+
+  .row3 .section:nth-child(1),
+  .row3 .section:nth-child(2) { --accent: #96794f; --wash: rgba(150,121,79,.19); --wash-fade: rgba(150,121,79,.07); }
+  .row3 .section:nth-child(3) { --accent: #94705f; --wash: rgba(148,112,95,.18); --wash-fade: rgba(148,112,95,.06); }
+  .row3 .section:nth-child(4) { --accent: #7a2c28; --wash: rgba(122,44,40,.16); --wash-fade: rgba(122,44,40,.055); }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 14px 3px 0;
+    position: relative;
+    z-index: 2;
+  }
+  .sec-title {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .17em;
+    color: #2f3134;
+    text-shadow: 0 1px 0 rgba(255,255,255,.6);
+  }
+  .sec-title::before {
+    content: '';
+    width: 4px;
+    height: 13px;
+    margin-right: 8px;
+    border-radius: 1px;
+    background: var(--accent, var(--oxblood));
+    opacity: .9;
+  }
+  .sec-no {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    color: var(--accent, var(--oxblood));
+  }
+
+  .sec-body {
+    flex: 1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+    padding-top: 10px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .sec-tiers {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 22px;
+    padding: 10px 0 0;
+    position: relative;
+    z-index: 2;
+  }
+  .tier {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+    justify-items: center;
+  }
+  .cell { width: 100%; }
+  .sec-split {
+    flex: 1;
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 0 4px;
+    position: relative;
+    z-index: 2;
+  }
+  .split-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 22px;
+    padding-top: 0;
+  }
+  .split-side {
+    flex: none;
+    width: 44px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .ctl {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .ctl-body {
+    height: 58px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ctl.fader .ctl-body { height: 158px; }
+
+  .ctl-label {
+    margin-top: 7px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    color: #3d3f41;
+    text-align: center;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .ctl-label.two span {
+    display: block;
+    font-size: 8px;
+    letter-spacing: .02em;
+    line-height: 1.45;
+  }
+
+  /* ---------- knob ---------- */
+
+  .knob-wrap {
+    width: 58px;
+    height: 58px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tick {
+    position: absolute;
+    left: calc(50% - .5px);
+    top: calc(50% - 1.5px);
+    width: 1px;
+    height: 3px;
+    background: #55575a;
+    opacity: .34;
+    transform: rotate(var(--t)) translateY(-25px);
+  }
+
+  .knob {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    position: relative;
+    background: radial-gradient(circle at 36% 30%, #505356 0%, #2d2f32 48%, #1a1b1d 100%);
+    box-shadow:
+      0 2px 4px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.28),
+      inset 0 -2px 3px rgba(0,0,0,.5);
+    z-index: 2;
+  }
+  .knob::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-conic-gradient(#b3ada0 0deg 2deg, #6d695f 2deg 4deg);
+    -webkit-mask: radial-gradient(circle, transparent 0 61%, #000 63%);
+    mask: radial-gradient(circle, transparent 0 61%, #000 63%);
+    opacity: .95;
+  }
+  .knob::after {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 32%, #3f4245, #202224 70%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .knob .ptr {
+    position: absolute;
+    left: calc(50% - 1px);
+    bottom: 50%;
+    width: 2px;
+    height: 16px;
+    border-radius: 1px;
+    background: #e9e4d6;
+    transform-origin: 50% 100%;
+    z-index: 3;
+    box-shadow: 0 0 1px rgba(0,0,0,.6);
+  }
+
+  /* ---------- fader ---------- */
+
+  .fader-wrap {
+    width: 38px;
+    height: 158px;
+    position: relative;
+  }
+  .fader-track {
+    position: absolute;
+    top: 4px; bottom: 4px;
+    left: 50%;
+    width: 16px;
+    margin-left: -8px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #b8b2a5 0%, #a09a8e 45%, #837e73 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      0 1px 0 rgba(255,255,255,.35),
+      inset 0 -1px 0 rgba(0,0,0,.2);
+  }
+  .fader-slot {
+    position: absolute;
+    top: 8px; bottom: 8px;
+    left: 50%;
+    width: 6px;
+    margin-left: -3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #6f6b62 0%, #38362f 32%, #1d1e20 100%);
+    box-shadow:
+      inset 0 2px 5px rgba(0,0,0,.75),
+      0 1px 0 rgba(255,255,255,.5);
+  }
+  .ftick {
+    position: absolute;
+    width: 5px;
+    height: 1px;
+    background: #6c685f;
+    opacity: .5;
+  }
+  .ftick.l { left: 2px; }
+  .ftick.r { right: 2px; }
+  .fader-cap {
+    position: absolute;
+    left: 50%;
+    margin-left: -16px;
+    width: 32px;
+    height: 17px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #ddd7c9 0%, #bdb7aa 36%, #948e82 64%, #726d63 100%);
+    border: 1px solid #575349;
+    box-shadow:
+      0 2px 3px rgba(0,0,0,.48),
+      inset 0 1px 0 rgba(255,255,255,.65),
+      inset 0 -1px 0 rgba(0,0,0,.28);
+    z-index: 2;
+  }
+  .fader-cap::after {
+    content: '';
+    position: absolute;
+    left: 3px; right: 3px; top: 7px;
+    height: 1px;
+    background: #262522;
+    opacity: .8;
+  }
+
+  /* ---------- segmented switch ---------- */
+
+  .seg {
+    display: flex;
+    border: 1px solid #8e8a80;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.5),
+      0 1px 2px rgba(0,0,0,.16);
+  }
+  .seg button {
+    font-family: inherit;
+    border: 0;
+    border-right: 1px solid #9a958a;
+    padding: 5px 6px;
+    font-size: 7px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    background: linear-gradient(180deg, #e0dbd0, #c9c4b8);
+    color: #5a5c5e;
+    cursor: default;
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on {
+    background: linear-gradient(180deg, #35373b, #1d1f22);
+    color: #eae5d8;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
+  }
+
+  /* ---------- toggle ---------- */
+
+  .tog {
+    width: 34px;
+    height: 26px;
+    position: relative;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+  .tog::before {
+    content: '';
+    position: absolute;
+    inset: 2px 4px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #aca69a 0%, #8b857a 45%, #655f56 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      0 1px 2px rgba(0,0,0,.35);
+  }
+  .tog::after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 4px; height: 16px;
+    margin: -8px 0 0 -2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #f1ecdf 0%, #c2bcaf 45%, #837d72 100%);
+    transform: rotate(24deg);
+    transform-origin: 50% 50%;
+    box-shadow: 0 1px 2px rgba(0,0,0,.5);
+  }
+  .tog.on::after { transform: rotate(-24deg); }
+
+  /* ---------- keybed ---------- */
+
+  .keybed {
+    height: 216px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 16px;
+    background: linear-gradient(180deg, #202124, #161719);
+    border-top: 1px solid #8d887e;
+    position: relative;
+    z-index: 2;
+  }
+
+  .wheels {
+    width: 104px;
+    flex: none;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  .wheel-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+  .wheel-slot {
+    width: 32px;
+    height: 144px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #0c0d0e, #242527);
+    box-shadow: inset 0 2px 5px #000, 0 1px 0 rgba(255,255,255,.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wheel {
+    width: 24px;
+    height: 126px;
+    border-radius: 12px;
+    position: relative;
+    background: linear-gradient(180deg, #4c4f52, #2a2c2f 45%, #191a1c);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.3),
+      0 2px 3px rgba(0,0,0,.5);
+  }
+  .wheel::after {
+    content: '';
+    position: absolute;
+    inset: 14px 5px;
+    border-radius: 8px;
+    background: repeating-linear-gradient(180deg,
+      rgba(255,255,255,.16) 0px,
+      rgba(255,255,255,.16) 1px,
+      transparent 1px,
+      transparent 5px);
+  }
+  .wheel-unit span {
+    font-size: 6.5px;
+    font-weight: 600;
+    letter-spacing: .15em;
+    color: #8b8d8f;
+  }
+
+  .keys {
+    position: relative;
+    flex: 1;
+    height: 168px;
+    background: #101112;
+    border-radius: 3px;
+    overflow: hidden;
+    box-shadow:
+      inset 0 3px 6px rgba(0,0,0,.75),
+      0 1px 0 rgba(255,255,255,.12);
+  }
+  .keys::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    z-index: 6;
+    background: linear-gradient(180deg, #6e2c27, #431a17);
+  }
+  .key.white {
+    position: absolute;
+    top: 4px; bottom: 0;
+    background: linear-gradient(180deg, #f5f1e4 0%, #ebe5d5 62%, #ddd5c3 100%);
+    border-right: 1px solid #b3ac9b;
+    border-radius: 0 0 3px 3px;
+    box-shadow: inset 0 -6px 8px rgba(0,0,0,.10);
+  }
+  .key.white span {
+    position: absolute;
+    bottom: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 6px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: #8a8478;
+  }
+  .key.black {
+    position: absolute;
+    top: 4px;
+    height: 64%;
+    z-index: 4;
+    border: 1px solid #0a0a0b;
+    border-top: 0;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(180deg, #3d3f42 0%, #1b1c1e 55%, #0b0c0d 100%);
+    box-shadow:
+      0 3px 4px rgba(0,0,0,.55),
+      inset 0 -2px 2px rgba(255,255,255,.06);
+  }
+  .key.black::after {
+    content: '';
+    position: absolute;
+    left: 18%; right: 18%; bottom: 4px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(255,255,255,.07);
+  }
+
+  /* ---------- extended overlay ---------- */
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .58);
+  }
+  .overlay.on { display: flex; }
+
+  .dlg {
+    width: 900px;
+    height: 690px;
+    background: #191a1c;
+    border-radius: 12px;
+    padding: 26px;
+    position: relative;
+    box-shadow:
+      0 60px 120px rgba(0, 0, 0, .8),
+      0 12px 36px rgba(0, 0, 0, .6),
+      0 0 0 1px #000,
+      inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+
+  .dlg-face {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border-radius: 7px;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(0deg,
+        rgba(255,255,255,.055) 0px,
+        rgba(255,255,255,.055) 1px,
+        rgba(0,0,0,.022) 1px,
+        rgba(0,0,0,.022) 2px),
+      linear-gradient(180deg, #dad7cf 0%, #cbc8bf 42%, #d4d1c8 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.85),
+      inset 0 -1px 0 rgba(0,0,0,.28);
+  }
+  .dlg-face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .11;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+  }
+
+  .dlg-title {
+    height: 54px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 18px 0 22px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 rgba(255,255,255,.55);
+    position: relative;
+    z-index: 2;
+  }
+  .dlg-brand {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: .22em;
+    color: #26282b;
+    text-shadow: 0 1px 0 rgba(255,255,255,.78);
+  }
+  .dlg-rule {
+    width: 1px;
+    height: 16px;
+    background: #a8a398;
+  }
+  .dlg-name {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    color: #2f3134;
+  }
+  .dlg-close {
+    margin-left: auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    border: 1px solid #7c776d;
+    background: linear-gradient(180deg, #ddd7c9 0%, #c3bdae 55%, #aea89a 100%);
+    color: #3a3c3e;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.65),
+      0 1px 2px rgba(0,0,0,.28);
+    cursor: default;
+  }
+
+  .dlg-tabs {
+    height: 34px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 22px;
+    background: linear-gradient(180deg, rgba(0,0,0,.07), rgba(255,255,255,.12));
+    border-bottom: 1px solid var(--line);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.12);
+    position: relative;
+    z-index: 2;
+  }
+  .dlg-tab {
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 18px;
+    border: 1px solid #9a958a;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #e3ded3, #cbc6ba);
+    color: #5a5c5e;
+    font-size: 7px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .dlg-tab.on {
+    background: linear-gradient(180deg, #35373b, #1d1f22);
+    border-color: #2a2c2f;
+    color: #eae5d8;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .dlg-tab.off { opacity: .42; }
+
+  .dlg-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px 24px 14px;
+    position: relative;
+    z-index: 2;
+  }
+  .dlg-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .grp {
+    border: 1px solid #9c978c;
+    border-radius: 3px;
+    padding: 0 10px 5px;
+    background: linear-gradient(180deg, var(--gwash) 0%, rgba(255,255,255,.02) 78%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 -1px 0 rgba(0,0,0,.1);
+  }
+  .g-voice { --gaccent: #5d7f6f; --gwash: rgba(93,127,111,.11); }
+  .g-perf  { --gaccent: #7a2c28; --gwash: rgba(122,44,40,.10); }
+  .g-osc   { --gaccent: #5f748c; --gwash: rgba(95,116,140,.11); }
+  .g-route { --gaccent: #4f7472; --gwash: rgba(79,116,114,.10); }
+  .g-qual  { --gaccent: #6b7787; --gwash: rgba(107,119,135,.10); }
+  .g-mode  { --gaccent: #7a2c28; --gwash: rgba(122,44,40,.10); }
+  .g-tune  { --gaccent: #96794f; --gwash: rgba(150,121,79,.11); }
+
+  .grp-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 26px;
+    border-bottom: 1px solid rgba(168,163,152,.75);
+    margin-bottom: 2px;
+  }
+  .grp-head::before {
+    content: '';
+    width: 3px;
+    height: 10px;
+    border-radius: 1px;
+    background: var(--gaccent);
+    opacity: .9;
+  }
+  .grp-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    color: #2f3134;
+  }
+  .mode-state {
+    margin-left: auto;
+    font-size: 6.4px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    color: var(--gaccent);
+  }
+
+  .set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 26px;
+    border-bottom: 1px solid rgba(0,0,0,.075);
+  }
+  .set-row:last-child { border-bottom: none; }
+  .set-label {
+    font-size: 7.6px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    color: #3d3f41;
+    white-space: nowrap;
+  }
+  .set-ctl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+
+  .mseg {
+    display: flex;
+    border: 1px solid #8e8a80;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .mseg button {
+    font-family: inherit;
+    border: 0;
+    border-right: 1px solid #9a958a;
+    padding: 3px 6px;
+    font-size: 6.2px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    background: linear-gradient(180deg, #e0dbd0, #c9c4b8);
+    color: #5a5c5e;
+    cursor: default;
+  }
+  .mseg button:last-child { border-right: 0; }
+  .mseg button.on {
+    background: linear-gradient(180deg, #35373b, #1d1f22);
+    color: #eae5d8;
+  }
+
+  .mtog {
+    width: 28px;
+    height: 20px;
+    position: relative;
+    flex: none;
+  }
+  .mtog::before {
+    content: '';
+    position: absolute;
+    inset: 1px 2px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #aca69a 0%, #8b857a 45%, #655f56 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      0 1px 2px rgba(0,0,0,.3);
+  }
+  .mtog::after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 3px; height: 12px;
+    margin: -6px 0 0 -1.5px;
+    border-radius: 1px;
+    background: linear-gradient(180deg, #f1ecdf 0%, #c2bcaf 45%, #837d72 100%);
+    transform: rotate(24deg);
+    box-shadow: 0 1px 2px rgba(0,0,0,.45);
+  }
+  .mtog.on::after { transform: rotate(-24deg); }
+
+  .mfader {
+    width: 62px;
+    height: 16px;
+    position: relative;
+    flex: none;
+  }
+  .mfader-track {
+    position: absolute;
+    left: 0; right: 0;
+    top: 6px;
+    height: 5px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #b8b2a5 0%, #a09a8e 45%, #837e73 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.5),
+      inset 0 -1px 0 rgba(0,0,0,.22);
+  }
+  .mfader-slot {
+    position: absolute;
+    left: 3px; right: 3px;
+    top: 7.5px;
+    height: 2px;
+    border-radius: 1px;
+    background: #242527;
+    box-shadow: inset 0 1px 2px #000;
+  }
+  .mfader-cap {
+    position: absolute;
+    top: 1px;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #ddd7c9 0%, #bdb7aa 36%, #948e82 64%, #726d63 100%);
+    border: 1px solid #575349;
+    box-shadow:
+      0 1px 2px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.6);
+  }
+
+  .mread {
+    min-width: 32px;
+    padding: 1px 4px;
+    border: 1px solid #9d988d;
+    border-radius: 2px;
+    background: #c7c2b7;
+    font-size: 6.2px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: #2f3134;
+    text-align: center;
+    box-shadow:
+      inset 0 1px 2px rgba(0,0,0,.16),
+      0 1px 0 rgba(255,255,255,.5);
+  }
+
+  .stepper {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid #8e8a80;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .stepper button {
+    font-family: inherit;
+    width: 15px;
+    border: 0;
+    background: linear-gradient(180deg, #ded9ce, #c6c1b5);
+    color: #5a5c5e;
+    font-size: 7px;
+    line-height: 1;
+    cursor: default;
+  }
+  .stepper .val {
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #cdc8bd;
+    border-left: 1px solid #9a958a;
+    border-right: 1px solid #9a958a;
+    font-size: 6.4px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: #2f3134;
+  }
+
+  .grp-note {
+    margin: 8px 2px 3px;
+    font-size: 6.6px;
+    line-height: 1.7;
+    letter-spacing: .03em;
+    color: #5b5d5f;
+  }
+
+  .mode-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+    border-bottom: 1px solid rgba(0,0,0,.075);
+  }
+
+  .status-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .lamp {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe0ac, #e08a2e 55%, #7a3f0e);
+    box-shadow:
+      0 0 10px rgba(224,138,46,.85),
+      inset 0 0 2px #fff;
+  }
+  .lamp.off {
+    background: radial-gradient(circle at 35% 30%, #6a6b68, #3c3d3b 60%, #242524);
+    box-shadow: inset 0 1px 1px rgba(0,0,0,.6);
+  }
+  .status-name {
+    font-size: 7.8px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    color: #2f3134;
+  }
+  .status-name.off { color: #6b6d6f; }
+  .status-note {
+    margin: 6px 0 2px 16px;
+    font-size: 6.8px;
+    line-height: 1.7;
+    letter-spacing: .03em;
+    color: #4b4d4f;
+  }
+  .status-div {
+    height: 1px;
+    background: rgba(168,163,152,.7);
+    margin: 9px 0 2px;
+  }
+
+  .dlg-foot {
+    height: 42px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+    position: relative;
+    z-index: 2;
+  }
+  .dlg-note {
+    font-size: 6.8px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    color: #55575a;
+  }
+  .dlg-close-key {
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 18px;
+    border: 1px solid #9a958a;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #e3ded3, #cbc6ba);
+    color: #5a5c5e;
+    font-size: 7px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
+  }
+</style>
+</head>
+<body>
+  <div class="plugin">
+    <div class="face">
+      <div class="screw tl"></div>
+      <div class="screw tr"></div>
+
+      <div class="header">
+        <div class="brand">
+          <div class="eyebrow">STUDIO INSTRUMENT &middot; 1978</div>
+          <div class="wordmark">TYPE<span class="num">55</span></div>
+          <div class="sub">TWO-CHANNEL ANALOGUE SYNTHESIZER</div>
+        </div>
+
+        <div class="program">
+          <div class="prog-label">PROGRAM</div>
+          <div class="prog-window">
+            <span class="prog-no">A01</span>
+            <span class="prog-name">INIT PATCH</span>
+          </div>
+        </div>
+
+        <div class="meters" id="meters"></div>
+
+        <div class="utility">
+          <div class="power">
+            <div class="led"></div>
+            <span>POWER</span>
+          </div>
+          <button class="ext-key">EXTENDED</button>
+        </div>
+
+        <div class="plate">
+          <div class="plate-screw a"></div>
+          <div class="plate-screw b"></div>
+          <div class="big">TYPE 55</div>
+          <div class="rowline"><span>ANALOGUE SYNTHESIZER</span><span class="dim">MODEL 55</span></div>
+          <div class="rowline"><span>SERIAL No. 0055</span><span class="dim">50/60 Hz</span></div>
+          <div class="rowline"><span>STUDIO INSTRUMENT</span><span class="dim">30 W</span></div>
+        </div>
+      </div>
+
+      <div class="row row1" id="row1"></div>
+      <div class="row row2" id="row2"></div>
+      <div class="row row3" id="row3"></div>
+
+      <div class="keybed">
+        <div class="wheels">
+          <div class="wheel-unit">
+            <div class="wheel-slot"><div class="wheel"></div></div>
+            <span>PITCH</span>
+          </div>
+          <div class="wheel-unit">
+            <div class="wheel-slot"><div class="wheel"></div></div>
+            <span>MOD</span>
+          </div>
+        </div>
+        <div class="keys" id="keys"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="dlg" role="dialog" aria-modal="true" aria-label="Type 55 extended settings">
+      <div class="screw tl"></div>
+      <div class="screw tr"></div>
+      <div class="screw bl"></div>
+      <div class="screw br"></div>
+      <div class="dlg-face">
+        <div class="dlg-title">
+          <span class="dlg-brand">TYPE 55</span>
+          <span class="dlg-rule"></span>
+          <span class="dlg-name">EXTENDED</span>
+          <button class="dlg-close" id="dlgClose" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="dlg-tabs">
+          <span class="dlg-tab on">EXTENDED</span>
+          <span class="dlg-tab off">FX</span>
+          <span class="dlg-tab off">ARP</span>
+          <span class="dlg-note" style="margin-left:auto">VINTAGE CONTROLS UNCHANGED</span>
+        </div>
+
+        <div class="dlg-body">
+          <div class="dlg-col">
+            <div class="grp g-voice">
+              <div class="grp-head">
+                <span class="grp-title">VOICE</span>
+                <span class="mode-state">MONO</span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">VOICE MODE</span>
+                <span class="set-ctl">
+                  <span class="mseg"><button class="on">MONO</button><button>DUO</button><button>POLY</button></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">POLY VOICES</span>
+                <span class="set-ctl">
+                  <span class="mseg"><button>2</button><button>4</button><button class="on">8</button></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">UNISON</span>
+                <span class="set-ctl">
+                  <span class="mseg"><button class="on">OFF</button><button>2</button><button>3</button><button>4</button></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">NOTE PRIORITY</span>
+                <span class="set-ctl">
+                  <span class="mseg"><button class="on">LAST</button><button>LOW</button><button>HIGH</button></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">BEND RANGE</span>
+                <span class="set-ctl">
+                  <span class="stepper"><button>&minus;</button><span class="val">2 SEMI</span><button>+</button></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="grp g-perf">
+              <div class="grp-head">
+                <span class="grp-title">PERFORMANCE</span>
+                <span class="mode-state">LIVE</span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">VELOCITY &rarr; VCA</span>
+                <span class="set-ctl">
+                  <span class="mfader"><span class="mfader-track"></span><span class="mfader-slot"></span><span class="mfader-cap" style="left:44px"></span></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">VELOCITY &rarr; VCF</span>
+                <span class="set-ctl">
+                  <span class="mfader"><span class="mfader-track"></span><span class="mfader-slot"></span><span class="mfader-cap" style="left:29px"></span></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">AFTERTOUCH &rarr; VCF</span>
+                <span class="set-ctl">
+                  <span class="mfader"><span class="mfader-track"></span><span class="mfader-slot"></span><span class="mfader-cap" style="left:22px"></span></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">AFTERTOUCH &rarr; LFO</span>
+                <span class="set-ctl">
+                  <span class="mfader"><span class="mfader-track"></span><span class="mfader-slot"></span><span class="mfader-cap" style="left:13px"></span></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">DRIFT</span>
+                <span class="set-ctl">
+                  <span class="mfader"><span class="mfader-track"></span><span class="mfader-slot"></span><span class="mfader-cap" style="left:11px"></span></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">VARIANCE</span>
+                <span class="set-ctl">
+                  <span class="mfader"><span class="mfader-track"></span><span class="mfader-slot"></span><span class="mfader-cap" style="left:6px"></span></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="grp g-tune">
+              <div class="grp-head">
+                <span class="grp-title">MICROTUNING</span>
+                <span class="mode-state">EQUAL</span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">TEMPERAMENT</span>
+                <span class="set-ctl">
+                  <span class="mseg"><button class="on">EQUAL</button><button>JUST</button><button>SCALA</button></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">ROOT NOTE</span>
+                <span class="set-ctl">
+                  <span class="stepper"><button>&minus;</button><span class="val">C3</span><button>+</button></span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dlg-col">
+            <div class="grp g-osc">
+              <div class="grp-head">
+                <span class="grp-title">OSC / FILTER</span>
+                <span class="mode-state">VCO</span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">KEY TRACK VCF 1</span>
+                <span class="set-ctl">
+                  <span class="mfader"><span class="mfader-track"></span><span class="mfader-slot"></span><span class="mfader-cap" style="left:41px"></span></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">KEY TRACK VCF 2</span>
+                <span class="set-ctl">
+                  <span class="mfader"><span class="mfader-track"></span><span class="mfader-slot"></span><span class="mfader-cap" style="left:31px"></span></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">FILTER FM</span>
+                <span class="set-ctl">
+                  <span class="mfader"><span class="mfader-track"></span><span class="mfader-slot"></span><span class="mfader-cap" style="left:12px"></span></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">OSC SYNC</span>
+                <span class="set-ctl"><span class="mtog on"></span></span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">CROSS-MOD</span>
+                <span class="set-ctl"><span class="mtog"></span></span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">SUB LEVEL</span>
+                <span class="set-ctl">
+                  <span class="mfader"><span class="mfader-track"></span><span class="mfader-slot"></span><span class="mfader-cap" style="left:19px"></span></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="grp g-route">
+              <div class="grp-head">
+                <span class="grp-title">ROUTING</span>
+                <span class="mode-state">MIXER</span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">NOISE &rarr; VCF 2</span>
+                <span class="set-ctl"><span class="mtog on"></span></span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">EXT INPUT GAIN</span>
+                <span class="set-ctl">
+                  <span class="mfader"><span class="mfader-track"></span><span class="mfader-slot"></span><span class="mfader-cap" style="left:25px"></span></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">SEPARATE OUTPUTS</span>
+                <span class="set-ctl">
+                  <span class="mseg"><button class="on">OFF</button><button>1 + 2</button></span>
+                </span>
+              </div>
+              <div class="grp-note">EXT IN follows the mixer routing printed on the faceplate.</div>
+            </div>
+
+            <div class="grp g-osc">
+              <div class="grp-head">
+                <span class="grp-title">KEYBED</span>
+                <span class="mode-state">C2 &ndash; B4</span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">OCTAVE SHIFT</span>
+                <span class="set-ctl">
+                  <span class="stepper"><button>&minus;</button><span class="val">0</span><button>+</button></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">TRANSPOSE</span>
+                <span class="set-ctl">
+                  <span class="stepper"><button>&minus;</button><span class="val">0 SEMI</span><button>+</button></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">VELOCITY CURVE</span>
+                <span class="set-ctl">
+                  <span class="mseg"><button class="on">LIN</button><button>EXP</button><button>LOG</button></span>
+                </span>
+              </div>
+              <div class="grp-note">Octave shift follows both the on-screen keys and incoming MIDI.</div>
+            </div>
+          </div>
+
+          <div class="dlg-col">
+            <div class="grp g-qual">
+              <div class="grp-head">
+                <span class="grp-title">QUALITY</span>
+                <span class="mode-state">GLOBAL</span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">OVERSAMPLING</span>
+                <span class="set-ctl">
+                  <span class="mseg"><button>1&times;</button><button>2&times;</button><button class="on">4&times;</button><button>8&times;</button></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">VINTAGE PATH</span>
+                <span class="set-ctl"><span class="mtog on"></span></span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">TUNING</span>
+                <span class="set-ctl">
+                  <span class="stepper"><button>&minus;</button><span class="val">440.0 Hz</span><button>+</button></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">MIDI CHANNEL</span>
+                <span class="set-ctl">
+                  <span class="stepper"><button>&minus;</button><span class="val">1</span><button>+</button></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">PROGRAM CHANGE</span>
+                <span class="set-ctl"><span class="mtog on"></span></span>
+              </div>
+            </div>
+
+            <div class="grp g-voice">
+              <div class="grp-head">
+                <span class="grp-title">MPE</span>
+                <span class="mode-state">OFF</span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">MPE ENABLE</span>
+                <span class="set-ctl"><span class="mtog"></span></span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">MEMBER CHANNELS</span>
+                <span class="set-ctl">
+                  <span class="stepper"><button>&minus;</button><span class="val">1 &ndash; 15</span><button>+</button></span>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-label">PITCH RANGE</span>
+                <span class="set-ctl">
+                  <span class="stepper"><button>&minus;</button><span class="val">48 SEMI</span><button>+</button></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="grp g-mode">
+              <div class="grp-head">
+                <span class="grp-title">SIGNAL PATH</span>
+                <span class="mode-state">VINTAGE</span>
+              </div>
+              <div class="status-line">
+                <span class="lamp"></span>
+                <span class="status-name">VINTAGE PATH ACTIVE</span>
+              </div>
+              <div class="status-note">
+                Faceplate controls run the unmodified circuit model. Extended settings
+                overlay on top and apply live; there is no OK or Cancel.
+              </div>
+              <div class="status-div"></div>
+              <div class="status-note">
+                FX and ARP open in the reserved tabs. They never add controls to the face.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dlg-foot">
+          <span class="dlg-note">VINTAGE PATH IS UNAFFECTED &middot; CHANGES APPLY LIVE</span>
+          <button class="dlg-close-key" id="dlgCloseKey">CLOSE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const TICKS = Array.from({ length: 11 }, (_, i) =>
+    `<i class="tick" style="--t:${-135 + i * 27}deg"></i>`
+  ).join('');
+
+  function labelHtml(label) {
+    if (Array.isArray(label)) {
+      return `<div class="ctl-label two">${label.map(s => `<span>${s}</span>`).join('')}</div>`;
+    }
+    return `<div class="ctl-label">${label}</div>`;
+  }
+
+  function knob(label, v) {
+    const a = -135 + v * 270;
+    return `<div class="ctl">
+      <div class="ctl-body">
+        <div class="knob-wrap">${TICKS}
+          <div class="knob"><i class="ptr" style="transform:rotate(${a}deg)"></i></div>
+        </div>
+      </div>
+      ${labelHtml(label)}
+    </div>`;
+  }
+
+  function cell() {
+    return `<div class="cell"></div>`;
+  }
+
+  function fader(label, v) {
+    const pos = 8 + v * 127;
+    const ticks = Array.from({ length: 5 }, (_, i) => {
+      const top = 14.5 + i * 31.75;
+      return `<i class="ftick l" style="top:${top}px"></i><i class="ftick r" style="top:${top}px"></i>`;
+    }).join('');
+    return `<div class="ctl fader">
+      <div class="ctl-body">
+        <div class="fader-wrap">
+          <div class="fader-track"></div>
+          <div class="fader-slot"></div>
+          ${ticks}
+          <div class="fader-cap" style="bottom:${pos}px"></div>
+        </div>
+      </div>
+      ${labelHtml(label)}
+    </div>`;
+  }
+
+  function seg(label, opts, active) {
+    return `<div class="ctl">
+      <div class="ctl-body"><div class="seg">${opts.map((o, i) =>
+        `<button class="${i === active ? 'on' : ''}">${o}</button>`).join('')}</div></div>
+      ${labelHtml(label)}
+    </div>`;
+  }
+
+  function tog(label, on) {
+    return `<div class="ctl">
+      <div class="ctl-body"><div class="tog ${on ? 'on' : ''}"></div></div>
+      ${labelHtml(label)}
+    </div>`;
+  }
+
+  function section(no, title, controls, tiers, split) {
+    let body;
+    if (split) {
+      body = `<div class="sec-split">
+        <div class="split-main">${split.main.map(t => `<div class="tier">${t.join('')}</div>`).join('')}</div>
+        <div class="split-side">${split.side.join('')}</div>
+      </div>`;
+    } else if (tiers) {
+      body = `<div class="sec-tiers">${tiers.map(t => `<div class="tier">${t.join('')}</div>`).join('')}</div>`;
+    } else {
+      body = `<div class="sec-body">${controls.join('')}</div>`;
+    }
+    return `<div class="section">
+      <div class="sec-head"><span class="sec-title">${title}</span><span class="sec-no">${no}</span></div>
+      ${body}
+    </div>`;
+  }
+
+  document.getElementById('row1').innerHTML = [
+    section('01', 'VCO 1', null, null, {
+      main: [
+        [seg('WAVE', ['TRI', 'SAW', 'PULSE'], 1), knob(['FOOTAGE', '8&prime;'], .35), knob('TUNE', .5)],
+        [knob('PW', .45), knob('BEND', .2), tog('ON', true)]
+      ],
+      side: [fader('LEVEL', .8)]
+    }),
+    section('02', 'VCO 2', null, null, {
+      main: [
+        [seg('WAVE', ['TRI', 'SAW', 'PULSE'], 2), knob(['FOOTAGE', '8&prime;'], .35), knob('TUNE', .56)],
+        [knob('PW', .35), knob('BEND', .1), tog('ON', true)]
+      ],
+      side: [fader('LEVEL', .65)]
+    }),
+    section('03', 'MIXER', [
+      fader('NOISE', .08),
+      fader('EXT IN', 0),
+      fader(['VCO 1', 'VCF 1'], 1),
+      fader(['VCO 1', 'VCF 2'], .75),
+      fader(['VCO 2', 'VCF 2'], 1),
+      fader(['VCO 2', 'VCF 1'], 0)
+    ])
+  ].join('');
+
+  document.getElementById('row2').innerHTML = [
+    section('04', 'VCF 1', null, [
+      [seg('MODE', ['LP', 'BP', 'HP'], 0), knob('CUTOFF', .45), knob('RESONANCE', .3), knob('DRIVE', .25)],
+      [knob('EG AMT', .55), knob('LFO AMT', .15), seg('EG SRC', ['EG 1', 'EG 2'], 0), tog('ON', true)]
+    ]),
+    section('05', 'VCF 2', null, [
+      [seg('MODE', ['LP', 'BP', 'HP'], 0), knob('CUTOFF', .6), knob('RESONANCE', .42), knob('DRIVE', .18)],
+      [knob('EG AMT', .4), knob('LFO AMT', .1), seg('EG SRC', ['EG 1', 'EG 2'], 1), tog('ON', true)]
+    ]),
+    section('06', 'VCA 1', null, null, {
+      main: [
+        [knob('INITIAL', 0), seg('EG SRC', ['EG 1', 'EG 2'], 0)],
+        [knob('LFO', .05), tog('ON', true)]
+      ],
+      side: [fader('LEVEL', .75)]
+    }),
+    section('07', 'VCA 2', null, null, {
+      main: [
+        [knob('INITIAL', 0), seg('EG SRC', ['EG 1', 'EG 2'], 1)],
+        [knob('LFO', .1), tog('ON', true)]
+      ],
+      side: [fader('LEVEL', .65)]
+    })
+  ].join('');
+
+  document.getElementById('row3').innerHTML = [
+    section('08', 'EG 1', [
+      fader('A', .15),
+      fader('D', .4),
+      fader('S', .6),
+      fader('R', .3),
+      seg('RANGE', ['&times;1', '&times;5'], 0),
+      knob('BEND', 0)
+    ]),
+    section('09', 'EG 2', [
+      fader('A', .05),
+      fader('D', .55),
+      fader('S', .3),
+      fader('R', .45),
+      seg('RANGE', ['&times;1', '&times;5'], 0),
+      knob('BEND', .2)
+    ]),
+    section('10', 'LFO', null, [
+      [knob('RATE', .3), seg('WAVE', ['SINE', 'SAW', 'S&H'], 0), tog('SYNC', false), tog('RETRIG', false)],
+      [knob('PITCH', .15), knob('PWM', .1), knob('FILTER', .2), knob('VCA', .05)]
+    ]),
+    section('11', 'PERFORMANCE', null, [
+      [knob('MASTER', .7), knob('TUNE', .5), knob('GLIDE', .1)],
+      [knob('BRILLIANCE', .5), seg('VOICE', ['MONO', 'DUO'], 0), seg('TARGET', ['BOTH', 'VCF1', 'VCF2'], 0)]
+    ])
+  ].join('');
+
+  function meterSvg(channel, val) {
+    const slug = channel.replace(/\s+/g, '').toLowerCase();
+    const W = 206, H = 88;
+    const fx = 5, fy = 5, fw = 196, fh = 78;
+    const cx = 103, cy = 140, R = 118;
+    const A0 = -41, A1 = 41, V0 = -20, V1 = 3;
+    const ang = v => A0 + ((v - V0) / (V1 - V0)) * (A1 - A0);
+    const pt = (v, rr = R) => {
+      const a = ang(v) * Math.PI / 180;
+      return [cx + rr * Math.sin(a), cy - rr * Math.cos(a)];
+    };
+    const labelValues = new Set([-20, -10, -5, 0, 3]);
+    const ticks = [-20, -10, -7, -5, -3, -1, 0, 1, 2, 3].map(v => {
+      const [x1, y1] = pt(v);
+      const [x2, y2] = pt(v, R - 7);
+      const [x3, y3] = pt(v, R - 17);
+      const label = labelValues.has(v)
+        ? `<text x="${x3}" y="${y3 + 2.4}" font-size="6.6" font-weight="600" text-anchor="middle" fill="#413d33">${v > 0 ? '+' + v : v}</text>`
+        : '';
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#332f27" stroke-width="1"/>${label}`;
+    }).join('');
+    const arc = (from, to, color, w) => {
+      const [x1, y1] = pt(from);
+      const [x2, y2] = pt(to);
+      return `<path d="M ${x1} ${y1} A ${R} ${R} 0 0 1 ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+    };
+    const [nx, ny] = pt(val, R - 4);
+
+    return `<div class="meter-wrap">
+      <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+        <defs>
+          <radialGradient id="bl${slug}" cx="50%" cy="62%" r="74%">
+            <stop offset="0" stop-color="#fffdf2"/>
+            <stop offset="0.45" stop-color="#f9f1dd"/>
+            <stop offset="0.8" stop-color="#ecdfc4"/>
+            <stop offset="1" stop-color="#dccdb0"/>
+          </radialGradient>
+          <radialGradient id="vig${slug}" cx="50%" cy="58%" r="78%">
+            <stop offset="0.55" stop-color="#7a663c" stop-opacity="0"/>
+            <stop offset="1" stop-color="#6d5a34" stop-opacity="0.28"/>
+          </radialGradient>
+          <linearGradient id="sheen${slug}" x1="0" y1="0" x2="0.7" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.5"/>
+            <stop offset="0.38" stop-color="#ffffff" stop-opacity="0.05"/>
+            <stop offset="1" stop-color="#000000" stop-opacity="0.06"/>
+          </linearGradient>
+          <clipPath id="face${slug}">
+            <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="2"/>
+          </clipPath>
+        </defs>
+
+        <rect x="1" y="1" width="204" height="86" rx="4" fill="#1b1c1e"/>
+        <rect x="2.5" y="2.5" width="201" height="83" rx="3" fill="none" stroke="#414346" stroke-width="1"/>
+        <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="2" fill="url(#bl${slug})"/>
+
+        <g clip-path="url(#face${slug})">
+          ${arc(V0, V1, '#332f27', 1.2)}
+          ${arc(0, V1, '#8c332c', 4)}
+          ${ticks}
+          <text x="${cx}" y="72" font-size="8" letter-spacing="3" text-anchor="middle" fill="#4a453a">VU</text>
+          <line x1="${cx}" y1="${cy}" x2="${nx + 0.7}" y2="${ny + 0.8}" stroke="#000000" stroke-opacity="0.16" stroke-width="1.8"/>
+          <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#221f19" stroke-width="1.35"/>
+        </g>
+
+        <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="2" fill="url(#vig${slug})"/>
+        <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="2" fill="url(#sheen${slug})"/>
+      </svg>
+      <div class="meter-label">${channel}</div>
+    </div>`;
+  }
+
+  document.getElementById('meters').innerHTML =
+    meterSvg('CHANNEL 1', -6) + meterSvg('CHANNEL 2', -4);
+
+  const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  function buildKeys() {
+    const whiteCount = 21;
+    const whiteW = 100 / whiteCount;
+    let white = 0, html = '';
+    for (let i = 0; i < 36; i++) {
+      const name = NOTE_NAMES[i % 12];
+      const oct = 2 + Math.floor(i / 12);
+      if (!name.includes('#')) {
+        html += `<div class="key white" style="left:${white * whiteW}%;width:${whiteW}%">
+          ${name === 'C' ? `<span>C${oct}</span>` : ''}</div>`;
+        white++;
+      } else {
+        html += `<div class="key black" style="left:${white * whiteW - whiteW * 0.28}%;width:${whiteW * 0.56}%"></div>`;
+      }
+    }
+    return html;
+  }
+  document.getElementById('keys').innerHTML = buildKeys();
+
+  const overlay = document.getElementById('overlay');
+  const showOverlay = () => overlay.classList.add('on');
+  const hideOverlay = () => overlay.classList.remove('on');
+
+  document.querySelector('.ext-key').addEventListener('click', showOverlay);
+  document.getElementById('dlgClose').addEventListener('click', hideOverlay);
+  document.getElementById('dlgCloseKey').addEventListener('click', hideOverlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) hideOverlay(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideOverlay(); });
+
+  if (new URLSearchParams(location.search).has('overlay')) showOverlay();
+</script>
+</body>
+</html>

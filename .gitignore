@@ -1,0 +1,35 @@
+# Build output
+build/
+out/
+cmake-build-*/
+bin/
+obj/
+
+# IDE and editor state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+
+# Third-party checkout (clone JUCE 8.0.9 into external/JUCE; see README)
+external/
+
+# Local reference material (copyrighted product photos, not redistributable)
+images/
+
+# Logs, temp and OS files
+*.log
+*.tmp
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local plugin build artefacts
+*.vst3
+*.exe
+*.pdb
+*.ilk
+*.obj
