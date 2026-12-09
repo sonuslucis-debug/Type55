@@ -3,8 +3,8 @@
 A personal VST3 + standalone two-channel analogue synthesizer, inspired by the Yamaha CS-15.
 Not affiliated with or endorsed by Yamaha. See `HANDOVER.md` §11 for the naming and legal notes.
 
-**Status:** design locked; no plugin source code yet. The faceplate and Extended overlay are
-specified in `docs/Type55-Layout-Spec.md`.
+**Status:** design locked; Phase 1 skeleton built (VST3 + standalone, silent engine, locked-canvas
+editor). The faceplate and Extended overlay are specified in `docs/Type55-Layout-Spec.md`.
 
 ## Reading order
 
@@ -30,3 +30,15 @@ git clone --branch 8.0.9 --depth 1 https://github.com/juce-framework/JUCE.git ex
 ```
 
 Then follow the build instructions in `HANDOVER.md`. The build tree (`build/`) is ignored.
+
+```
+git clone --branch 8.0.9 --depth 1 https://github.com/juce-framework/JUCE.git external/JUCE
+cmd /c build.bat
+```
+
+Output:
+
+```
+build\Type55_artefacts\Release\VST3\Type 55.vst3
+build\Type55_artefacts\Release\Standalone\Type 55.exe
+```

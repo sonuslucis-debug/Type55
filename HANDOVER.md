@@ -730,7 +730,7 @@ external/JUCE/
 
 ## 9. Implementation plan
 
-### Phase 1 — Skeleton that builds and loads (1–2 days)
+### Phase 1 — Skeleton that builds and loads — **DONE (2026-12-09)**
 
 Deliverables:
 
@@ -741,6 +741,20 @@ Deliverables:
 - Loads in REAPER without crashing.
 
 Acceptance: VST3 and EXE build; plugin appears in REAPER; no crash; state save/load works (empty).
+
+As built:
+
+- Target `Type55`; artefacts at `build\Type55_artefacts\Release\{VST3,Standalone}\Type 55.*`.
+- Company "Sonus Lucis", manufacturer code `Snus`, plugin code `Ty55`.
+- `type55::Engine` (silent, sample-rate aware) and a locked-canvas editor that paints the
+  chassis, faceplate, header wordmark and keybed shell from `Source/ui/PanelMetrics.h` and
+  `Source/ui/Palette.h`. Montserrat is embedded through `juce_add_binary_data`.
+- `project(... LANGUAGES C CXX)` — CXX-only breaks JUCE 8 generation under CMake 4
+  (`CMAKE_C_COMPILE_OBJECT` missing).
+- `pluginval` strictness 5 with editor tests passes.
+
+Remaining for Phase 1 sign-off: load the VST3 in REAPER by hand and confirm the window opens at
+1216 × 914 and resizes within the locked aspect.
 
 ### Phase 2 — Authentic mono voice (1–2 weeks)
 
