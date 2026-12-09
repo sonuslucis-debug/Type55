@@ -762,20 +762,20 @@ Done so far:
 
 - Full parameter set with the stable IDs from section 6.4 (globals, 2 VCOs, mixer, 2 VCFs,
   2 VCAs, 2 EGs, LFO).
-- Voice engine: PolyBLEP tri/saw/pulse VCOs, two TPT SVFs with drive, two ADSRs with 5x range,
-  LFO (sine/saw/S&H), dual-filter routing, VCA initial+EG+LFO, glide, auto-bend, drift/variance,
-  pitch bend and mod wheel, mono note stack with last/low/high priority.
+- Complete faceplate: 11 sections with accent rules, washes, titles and dividers; knurled knobs,
+  tape faders, segmented switches and bat toggles, all bound to APVTS.
+- Mono voice engine: PolyBLEP tri/saw/pulse VCOs, two TPT SVFs with drive, two ADSRs with 5x
+  range, LFO (sine/saw/S&H), dual-filter routing, VCA initial+EG+LFO, glide, auto-bend,
+  drift/variance, pitch bend and mod wheel, note stack with last/low/high priority.
 - Output soft-clip stage so resonant peaks do not clip the host.
-- Playable C2–B4 keybed and pitch/mod wheels in the editor.
-- `Type55EngineTest` console target: offline render checks (silence, note-on audio, sustain,
-  release, pitch tracking). Run it from the build tree.
-- `pluginval` strictness 5 with editor tests passes.
+- Playable C2-B4 keybed and pitch/mod wheels.
+- `Type55EngineTest` console target: offline render checks. `pluginval` strictness 5 passes.
 
 Still to do in Phase 2:
 
-- Faceplate controls: knobs, faders, switches and toggles wired to the parameters.
-- Section washes, accent rules, VU meters and the program window from the layout spec.
+- Header chrome: VU meters, program/preset window, power lamp, EXTENDED key, model plate.
 - Duo voice mode, oversampling per the quality setting, LFO tempo sync, EG bend curve.
+- Secondary polish: knob hover states, tooltip values, MIDI learn.
 
 Deliverables:
 

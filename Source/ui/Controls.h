@@ -1,0 +1,64 @@
+#pragma once
+
+#include <juce_audio_processors/juce_audio_processors.h>
+
+/*
+    Parameter-bound controls. Each owns its APVTS attachment, so sections only
+    position them.
+*/
+
+class ParamKnob final : public juce::Slider
+{
+public:
+    ParamKnob (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID);
+
+private:
+    juce::AudioProcessorValueTreeState::SliderAttachment attachment;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamKnob)
+};
+
+class ParamFader final : public juce::Slider
+{
+public:
+    ParamFader (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID);
+
+private:
+    juce::AudioProcessorValueTreeState::SliderAttachment attachment;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamFader)
+};
+
+class ParamChoice final : public juce::Component
+{
+public:
+    ParamChoice (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID,
+                 const juce::StringArray& choicesToUse);
+
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+
+    int getSegmentCount() const noexcept { return juce::jmax (1, choices.size()); }
+
+private:
+    juce::StringArray choices;
+    juce::ParameterAttachment attachment;
+    int currentIndex = 0;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamChoice)
+};
+
+class ParamToggle final : public juce::Component
+{
+public:
+    ParamToggle (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID);
+
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+
+private:
+    juce::ParameterAttachment attachment;
+    bool isOn = false;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamToggle)
+};
