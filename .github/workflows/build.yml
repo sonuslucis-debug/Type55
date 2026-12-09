@@ -9,6 +9,9 @@ on:
 jobs:
   macos:
     name: macOS (universal)
+    # macOS runners are not being allocated for this repo, so the job is manual-only
+    # (Actions -> Build -> Run workflow). Local Mac builds use ./build.sh.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
