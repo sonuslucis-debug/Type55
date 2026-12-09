@@ -47,6 +47,8 @@ public:
     void setModWheel (float value) noexcept   { modWheel.store (juce::jlimit (0.0f, 1.0f, value)); }
     float getModWheel() const noexcept        { return modWheel.load(); }
 
+    float getMeterLevel (int channel) const noexcept { return engine.getMeterLevel (channel); }
+
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 

@@ -62,3 +62,14 @@ private:
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamToggle)
 };
+
+/*  A small metal utility key, e.g. EXTENDED. */
+class MetalButton final : public juce::Button
+{
+public:
+    explicit MetalButton (const juce::String& buttonText);
+
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MetalButton)
+};

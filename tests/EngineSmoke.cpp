@@ -233,6 +233,27 @@ int main()
 
     check (rmsOf (buffer) < 1.0e-4f, "note-on velocity 0 releases the voice");
 
+    // Meters must see each VCA.
+    engine.reset();
+
+    type55::Params meterParams;
+    engine.setParams (meterParams);
+
+    juce::MidiBuffer meterNote;
+    meterNote.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+
+    buffer.clear();
+    engine.process (buffer, meterNote);
+
+    for (int block = 0; block < 10; ++block)
+    {
+        buffer.clear();
+        engine.process (buffer, empty);
+    }
+
+    check (engine.getMeterLevel (0) > 0.001f, "meter 1 sees VCA 1");
+    check (engine.getMeterLevel (1) > 0.001f, "meter 2 sees VCA 2");
+
     std::printf ("\n%s\n", failures == 0 ? "ALL CHECKS PASSED" : "CHECKS FAILED");
     return failures == 0 ? 0 : 1;
 }

@@ -121,6 +121,12 @@ public:
 
     double getSampleRate() const noexcept { return sampleRate; }
 
+    // Post-VCA RMS per channel (0 = VCA 1, 1 = VCA 2), for the VU meters.
+    float getMeterLevel (int channel) const noexcept
+    {
+        return meterLevel[juce::jlimit (0, 1, channel)].load (std::memory_order_relaxed);
+    }
+
 private:
     void render (float* const* channels, int numChannels, int startSample, int numSamples) noexcept;
     void handleMidi (const juce::MidiMessage& message) noexcept;
@@ -162,6 +168,10 @@ private:
     float midiModWheel = 0.0f;
 
     float lastEnv1 = 0.0f, lastEnv2 = 0.0f;
+
+    std::atomic<float> meterLevel[2] { { 0.0f }, { 0.0f } };
+    double meterSum1 = 0.0, meterSum2 = 0.0;
+    int meterSamples = 0;
 
     double sampleRate = 44100.0;
     int    blockSize = 512;

@@ -771,11 +771,17 @@ Done so far:
   drift/variance, pitch bend and mod wheel, note stack with last/low/high priority.
 - Output soft-clip stage so resonant peaks do not clip the host.
 - Playable C2-B4 keybed and pitch/mod wheels.
+- Header: backlit VU meters driven by the two VCA channels, program window, power lamp,
+  `EXTENDED` key and model plate.
 - `Type55EngineTest` console target: offline render checks. `pluginval` strictness 5 passes.
+- GitHub Actions builds both macOS and Windows and runs the engine test.
 
 Still to do in Phase 2:
 
-- Header chrome: VU meters, program/preset window, power lamp, EXTENDED key, model plate.
+- Extended overlay: the 900 x 690 dialog with VOICE / PERFORMANCE / MICROTUNING,
+  OSC-FILTER / ROUTING / KEYBED and QUALITY / MPE / SIGNAL PATH. The `EXTENDED` key is
+  drawn and positioned but not yet wired.
+- Program window is static (`A01 INIT PATCH`); make it the preset browser.
 - Duo voice mode, oversampling per the quality setting, LFO tempo sync, EG bend curve.
 - Secondary polish: knob hover states, tooltip values, MIDI learn.
 

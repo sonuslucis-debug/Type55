@@ -2,9 +2,11 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include "Controls.h"
 #include "Keyboard.h"
 #include "Section.h"
 #include "Type55LookAndFeel.h"
+#include "VuMeter.h"
 
 class Type55AudioProcessor;
 
@@ -31,6 +33,9 @@ private:
     void paintChassis (juce::Graphics&);
     void paintFaceplate (juce::Graphics&);
     void paintHeader (juce::Graphics&);
+    void paintProgramWindow (juce::Graphics&);
+    void paintUtility (juce::Graphics&);
+    void paintModelPlate (juce::Graphics&);
     void paintKeybed (juce::Graphics&);
     void paintWheels (juce::Graphics&);
 
@@ -42,6 +47,8 @@ private:
     Type55LookAndFeel lookAndFeel;
     Keyboard keyboard;
     juce::OwnedArray<Section> sections;
+    std::unique_ptr<VuMeter> meterLeft, meterRight;
+    MetalButton extendedButton { "EXTENDED" };
 
     int draggingWheel = 0;
     float dragStartValue = 0.0f;

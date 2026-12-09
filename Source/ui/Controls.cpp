@@ -161,3 +161,43 @@ void ParamToggle::mouseDown (const juce::MouseEvent&)
 {
     attachment.setValueAsCompleteGesture (isOn ? 0.0f : 1.0f);
 }
+
+MetalButton::MetalButton (const juce::String& buttonText)
+    : juce::Button (buttonText)
+{
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+}
+
+void MetalButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
+{
+    const auto area = getLocalBounds().toFloat().reduced (0.5f);
+
+    juce::ColourGradient key (juce::Colour (0xffddd7c9), 0.0f, area.getY(),
+                              juce::Colour (0xffaea89a), 0.0f, area.getBottom(), false);
+    key.addColour (0.55, juce::Colour (0xffc3bdae));
+
+    g.setGradientFill (key);
+    g.fillRoundedRectangle (area, 2.0f);
+
+    g.setColour (juce::Colour (0xff7c776d));
+    g.drawRoundedRectangle (area, 2.0f, 1.0f);
+
+    g.setColour (juce::Colours::white.withAlpha (0.55f));
+    g.drawHorizontalLine ((int) area.getY() + 1, area.getX() + 1.0f, area.getRight() - 1.0f);
+
+    if (highlighted)
+    {
+        g.setColour (juce::Colours::white.withAlpha (0.18f));
+        g.fillRoundedRectangle (area, 2.0f);
+    }
+
+    if (down)
+    {
+        g.setColour (juce::Colours::black.withAlpha (0.12f));
+        g.fillRoundedRectangle (area, 2.0f);
+    }
+
+    g.setColour (juce::Colour (0xff3a3c3e));
+    g.setFont (type55::ui::font (6.2f, true));
+    g.drawText (getButtonText(), area, juce::Justification::centred, false);
+}

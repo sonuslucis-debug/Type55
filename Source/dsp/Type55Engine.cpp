@@ -54,6 +54,10 @@ void Engine::process (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) 
     if (numSamples <= 0 || numChannels <= 0)
         return;
 
+    meterSum1 = 0.0;
+    meterSum2 = 0.0;
+    meterSamples = 0;
+
     float* channels[2] = { buffer.getWritePointer (0), nullptr };
 
     if (numChannels > 1)
@@ -76,6 +80,14 @@ void Engine::process (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) 
 
     if (position < numSamples)
         render (channels, numChannels, position, numSamples - position);
+
+    if (meterSamples > 0)
+    {
+        meterLevel[0].store ((float) std::sqrt (meterSum1 / (double) meterSamples),
+                             std::memory_order_relaxed);
+        meterLevel[1].store ((float) std::sqrt (meterSum2 / (double) meterSamples),
+                             std::memory_order_relaxed);
+    }
 
     midi.clear();
 }
@@ -200,6 +212,10 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
 
         const auto mixOut = (filtered1 * amp1 + filtered2 * amp2)
                               * params.masterVolume * 0.5f;
+
+        meterSum1 += (double) (filtered1 * amp1) * (filtered1 * amp1);
+        meterSum2 += (double) (filtered2 * amp2) * (filtered2 * amp2);
+        ++meterSamples;
 
         // Output stage: unity slope at low level, tames resonant peaks instead of clipping.
         const auto output = std::tanh (mixOut);

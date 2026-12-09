@@ -31,10 +31,17 @@ namespace
 
 Faceplate::Faceplate (Type55AudioProcessor& processorToUse)
     : processorRef (processorToUse),
-      keyboard (processorToUse.getKeyboardState())
+      keyboard (processorToUse.getKeyboardState()),
+      meterLeft (std::make_unique<VuMeter> ("CHANNEL 1",
+                                            [this] { return processorRef.getMeterLevel (0); })),
+      meterRight (std::make_unique<VuMeter> ("CHANNEL 2",
+                                             [this] { return processorRef.getMeterLevel (1); }))
 {
     setLookAndFeel (&lookAndFeel);
     addAndMakeVisible (keyboard);
+    addAndMakeVisible (*meterLeft);
+    addAndMakeVisible (*meterRight);
+    addAndMakeVisible (extendedButton);
 
     buildSections();
 }
@@ -204,6 +211,17 @@ void Faceplate::buildSections()
 void Faceplate::resized()
 {
     keyboard.setBounds (keysArea().toNearestInt());
+
+    const auto meterWidth = 206;
+    const auto meterHeight = 100;
+
+    meterLeft->setBounds (juce::roundToInt (faceX + 664.0f), juce::roundToInt (faceY + 18.0f),
+                          meterWidth, meterHeight);
+    meterRight->setBounds (juce::roundToInt (faceX + 664.0f + 224.0f),
+                           juce::roundToInt (faceY + 18.0f), meterWidth, meterHeight);
+
+    extendedButton.setBounds (juce::roundToInt (faceX + 1118.0f),
+                              juce::roundToInt (faceY + 92.0f), 62, 17);
 }
 
 juce::Rectangle<float> Faceplate::keybedArea() const
@@ -320,6 +338,119 @@ void Faceplate::paintHeader (juce::Graphics& g)
     g.drawText ("TWO-CHANNEL ANALOGUE SYNTHESIZER",
                 juce::Rectangle<float> (left, wordTop + 60.0f, 400.0f, 12.0f),
                 juce::Justification::centredLeft, false);
+
+    paintProgramWindow (g);
+    paintUtility (g);
+    paintModelPlate (g);
+}
+
+void Faceplate::paintProgramWindow (juce::Graphics& g)
+{
+    const auto x = faceX + 452.0f;
+    const auto width = 190.0f;
+
+    g.setColour (Palette::legendMuted);
+    g.setFont (type55::ui::font (6.2f, true));
+    g.drawText ("PROGRAM", juce::Rectangle<float> (x, faceY + 24.0f, width, 10.0f),
+                juce::Justification::centred, false);
+
+    const auto window = juce::Rectangle<float> (x, faceY + 36.0f, width, 52.0f);
+
+    juce::ColourGradient glass (juce::Colour (0xff1e1f21), 0.0f, window.getY(),
+                                juce::Colour (0xff0f1011), 0.0f, window.getBottom(), false);
+    g.setGradientFill (glass);
+    g.fillRoundedRectangle (window, 2.0f);
+
+    g.setColour (juce::Colour (0xff3a3b3d));
+    g.drawRoundedRectangle (window.reduced (0.5f), 2.0f, 1.0f);
+
+    g.setColour (juce::Colours::black.withAlpha (0.5f));
+    g.drawRoundedRectangle (window.reduced (2.5f), 1.5f, 1.0f);
+
+    g.setColour (Palette::amber);
+    g.setFont (type55::ui::font (17.0f, true));
+    g.drawText ("A01", window.withTrimmedTop (5.0f).withHeight (22.0f),
+                juce::Justification::centred, false);
+
+    g.setColour (Palette::amber.withAlpha (0.75f));
+    g.setFont (type55::ui::font (6.8f, true));
+    g.drawText ("INIT PATCH", window.withTrimmedTop (28.0f).withHeight (12.0f),
+                juce::Justification::centred, false);
+}
+
+void Faceplate::paintUtility (juce::Graphics& g)
+{
+    const auto centreX = faceX + 1117.0f + 32.0f;
+
+    // Power lamp
+    const auto lamp = juce::Rectangle<float> (10.0f, 10.0f)
+                          .withCentre ({ centreX, faceY + 36.0f });
+
+    g.setColour (Palette::amber.withAlpha (0.18f));
+    g.fillEllipse (lamp.expanded (4.0f));
+
+    juce::ColourGradient glow (juce::Colour (0xffffe0ac), lamp.getCentreX() - 2.0f,
+                               lamp.getY() + 2.0f,
+                               juce::Colour (0xff7a3f0e), lamp.getCentreX() + 3.0f,
+                               lamp.getBottom(), true);
+    g.setGradientFill (glow);
+    g.fillEllipse (lamp);
+
+    g.setColour (juce::Colours::white.withAlpha (0.35f));
+    g.fillEllipse (lamp.withSizeKeepingCentre (3.0f, 3.0f));
+
+    g.setColour (Palette::legendMuted);
+    g.setFont (type55::ui::font (6.2f, true));
+    g.drawText ("POWER", juce::Rectangle<float> (centreX - 30.0f, faceY + 46.0f, 60.0f, 10.0f),
+                juce::Justification::centred, false);
+}
+
+void Faceplate::paintModelPlate (juce::Graphics& g)
+{
+    const juce::Rectangle<float> plate (faceX + 1203.0f, faceY + 20.0f, 235.0f, 96.0f);
+
+    g.setColour (juce::Colour (0xffd4cfc4));
+    g.fillRoundedRectangle (plate, 3.0f);
+
+    g.setColour (Palette::line);
+    g.drawRoundedRectangle (plate.reduced (0.5f), 3.0f, 1.0f);
+
+    // Plate screws
+    const auto screw = [&] (float x, float y)
+    {
+        g.setColour (juce::Colour (0xff9c968a));
+        g.fillEllipse (juce::Rectangle<float> (4.0f, 4.0f).withCentre ({ x, y }));
+        g.setColour (juce::Colour (0xff2c2b27));
+        g.drawHorizontalLine ((int) y, x - 1.5f, x + 1.5f);
+    };
+
+    screw (plate.getX() + 7.0f, plate.getY() + 7.0f);
+    screw (plate.getRight() - 7.0f, plate.getY() + 7.0f);
+
+    g.setColour (Palette::ink);
+    g.setFont (type55::ui::font (12.0f, true));
+    g.drawText ("TYPE 55", plate.withTrimmedTop (9.0f).withHeight (16.0f),
+                juce::Justification::centred, false);
+
+    g.setFont (type55::ui::font (6.8f, true));
+
+    const auto row = [&] (float offset, const juce::String& leftText, const juce::String& rightText)
+    {
+        const auto y = plate.getY() + offset;
+        const auto half = plate.getWidth() * 0.5f;
+
+        g.setColour (Palette::ink.withAlpha (0.85f));
+        g.drawText (leftText, juce::Rectangle<float> (plate.getX() + 12.0f, y, half - 14.0f, 10.0f),
+                    juce::Justification::centredLeft, false);
+
+        g.setColour (Palette::legendMuted);
+        g.drawText (rightText, juce::Rectangle<float> (plate.getX() + half, y, half - 12.0f, 10.0f),
+                    juce::Justification::centredRight, false);
+    };
+
+    row (32.0f, "ANALOGUE SYNTHESIZER", "MODEL 55");
+    row (46.0f, "SERIAL No. 0055", "50/60 Hz");
+    row (60.0f, "STUDIO INSTRUMENT", "30 W");
 }
 
 void Faceplate::paintKeybed (juce::Graphics& g)
