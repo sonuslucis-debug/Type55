@@ -28,6 +28,21 @@ The project is a git repository on `main`, with the private remote
 `sonuslucis-debug/Type55`. Build output, `external/` and the local reference photos are ignored
 (section 8.5).
 
+### Where we left off (2026-12-09)
+
+Working tree clean and pushed at `3b57cfd`.
+
+- Phases 1 and 2a/2b are done: the plugin builds, loads, and plays. Full faceplate, keybed,
+  wheels, header with live VU meters, and the mono voice are in place.
+- CI exists (`.github/workflows/build.yml`). The Windows job builds and passes the engine smoke
+  test; the macOS job (universal, `macos-13`) was still queued when work paused — check the
+  Actions tab before trusting a Mac build.
+- The `EXTENDED` key is drawn but not wired. The overlay is not built.
+- Next step: the Extended overlay shell plus the controls whose DSP already exists, then the
+  small DSP additions (velocity, aftertouch, osc sync, cross-mod, sub). MPE, microtuning,
+  separate outputs and Duo/poly allocation are deliberately deferred.
+- The faceplate is still frozen at spec v1.0; nothing moved during Phase 2.
+
 ---
 
 ## 1. Project brief and constraints
