@@ -48,6 +48,23 @@ Faceplate::Faceplate (Type55AudioProcessor& processorToUse)
     extendedButton.onClick = [this] { overlay->open(); };
 
     buildSections();
+
+    if (auto* parameter = processorRef.getAPVTS().getParameter ("global_vintageMode"))
+    {
+        vintageAttachment = std::make_unique<juce::ParameterAttachment> (
+            *parameter, [this] (float value) { updateVintageState (value > 0.5f); });
+
+        vintageAttachment->sendInitialUpdate();
+    }
+}
+
+void Faceplate::updateVintageState (bool vintageOn)
+{
+    for (auto* section : sections)
+        section->setExtendedControlsEnabled (! vintageOn);
+
+    if (overlay != nullptr)
+        overlay->setVintageMode (vintageOn);
 }
 
 Faceplate::~Faceplate()
@@ -182,8 +199,8 @@ void Faceplate::buildSections()
 
         lfoSection->addKnob   (0, 1, "lfo_rate", "RATE");
         lfoSection->addChoice (1, 1, "lfo_wave", { "SINE", "SAW", "S&H" }, { "WAVE" });
-        lfoSection->addToggle (2, 1, "lfo_sync", "SYNC");
-        lfoSection->addToggle (3, 1, "lfo_retrig", "RETRIG");
+        lfoSection->addToggle (2, 1, "lfo_sync", "SYNC", true);
+        lfoSection->addToggle (3, 1, "lfo_retrig", "RETRIG", true);
         lfoSection->addKnob   (0, 2, "lfo_pitch", "PITCH");
         lfoSection->addKnob   (1, 2, "lfo_pwm", "PWM");
         lfoSection->addKnob   (2, 2, "lfo_filter", "FILTER");
@@ -205,7 +222,7 @@ void Faceplate::buildSections()
         performance->addKnob   (0, 2, "global_brilliance", "BRILLIANCE");
         performance->addChoice (1, 2, "global_voiceMode", { "MONO", "DUO", "POLY" }, { "VOICE" });
         performance->addChoice (2, 2, "global_brillianceTarget", { "BOTH", "VCF 1", "VCF 2" },
-                                { "TARGET" });
+                                { "TARGET" }, true);
     }
 
     for (auto* section : sections)

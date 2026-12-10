@@ -31,6 +31,7 @@ public:
 
 private:
     void buildSections();
+    void updateVintageState (bool vintageOn);
 
     void paintChassis (juce::Graphics&);
     void paintFaceplate (juce::Graphics&);
@@ -53,6 +54,7 @@ private:
     std::unique_ptr<ExtendedOverlay> overlay;
     std::unique_ptr<PresetDisplay> presetDisplay;
     MetalButton extendedButton { "EXTENDED" };
+    std::unique_ptr<juce::ParameterAttachment> vintageAttachment;
 
     int draggingWheel = 0;
     float dragStartValue = 0.0f;

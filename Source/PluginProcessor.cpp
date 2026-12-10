@@ -296,6 +296,29 @@ type55::Params Type55AudioProcessor::buildParams() const
 
     tuningManager.fill (p);
 
+    // Vintage path: the original circuit only. Extended modulation, routing and tuning are
+    // neutralised in the snapshot, so the face and overlay can keep their settings.
+    if (p.vintageMode)
+    {
+        p.velocityToVca   = 0.0f;
+        p.velocityToVcf   = 0.0f;
+        p.aftertouchToVcf = 0.0f;
+        p.aftertouchToLfo = 0.0f;
+        p.velocityCurve   = 0;
+        p.octaveShift     = 0;
+        p.transpose       = 0;
+        p.oscSync         = false;
+        p.crossMod        = 0.0f;
+        p.subLevel        = 0.0f;
+        p.filterFm        = 0.0f;
+        p.drift           = 0.0f;
+        p.variance        = 0.0f;
+        p.vcf1.keyTrack   = 0.0f;
+        p.vcf2.keyTrack   = 0.0f;
+        p.mix.noiseToVcf2 = 0.0f;
+        p.tuningMode      = 0;
+    }
+
     return p;
 }
 

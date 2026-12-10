@@ -46,47 +46,65 @@ Section::Section (juce::AudioProcessorValueTreeState& stateToUse,
     setInterceptsMouseClicks (false, true);
 }
 
-void Section::addKnob (int col, int tier, const juce::String& parameterID, const juce::String& label)
+void Section::addKnob (int col, int tier, const juce::String& parameterID, const juce::String& label,
+                       bool extendedControl)
 {
     auto* knob = new ParamKnob (state, parameterID, midiLearn);
     knob->setLookAndFeel (&lookAndFeel);
     components.add (knob);
     addAndMakeVisible (knob);
 
-    items.push_back ({ Kind::knob, col, tier, knob, { label }, {} });
+    items.push_back ({ Kind::knob, col, tier, knob, { label }, {}, extendedControl });
     resized();
 }
 
-void Section::addFader (int col, const juce::String& parameterID, const juce::StringArray& label)
+void Section::addFader (int col, const juce::String& parameterID, const juce::StringArray& label,
+                        bool extendedControl)
 {
     auto* fader = new ParamFader (state, parameterID, midiLearn);
     fader->setLookAndFeel (&lookAndFeel);
     components.add (fader);
     addAndMakeVisible (fader);
 
-    items.push_back ({ Kind::fader, col, 1, fader, label, {} });
+    items.push_back ({ Kind::fader, col, 1, fader, label, {}, extendedControl });
     resized();
 }
 
 void Section::addChoice (int col, int tier, const juce::String& parameterID,
-                         const juce::StringArray& choices, const juce::StringArray& label)
+                         const juce::StringArray& choices, const juce::StringArray& label,
+                         bool extendedControl)
 {
     auto* choice = new ParamChoice (state, parameterID, choices, midiLearn);
     components.add (choice);
     addAndMakeVisible (choice);
 
-    items.push_back ({ Kind::choice, col, tier, choice, label, {} });
+    items.push_back ({ Kind::choice, col, tier, choice, label, {}, extendedControl });
     resized();
 }
 
-void Section::addToggle (int col, int tier, const juce::String& parameterID, const juce::String& label)
+void Section::addToggle (int col, int tier, const juce::String& parameterID, const juce::String& label,
+                         bool extendedControl)
 {
     auto* toggle = new ParamToggle (state, parameterID, midiLearn);
     components.add (toggle);
     addAndMakeVisible (toggle);
 
-    items.push_back ({ Kind::toggle, col, tier, toggle, { label }, {} });
+    items.push_back ({ Kind::toggle, col, tier, toggle, { label }, {}, extendedControl });
     resized();
+}
+
+void Section::setExtendedControlsEnabled (bool enabled)
+{
+    for (auto& item : items)
+    {
+        if (! item.extended || item.component == nullptr)
+            continue;
+
+        item.component->setAlpha (enabled ? 1.0f : 0.45f);
+        item.component->setInterceptsMouseClicks (enabled, enabled);
+    }
+
+    repaint();
 }
 
 void Section::resized()

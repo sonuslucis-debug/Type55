@@ -38,8 +38,16 @@ void OverlayGroup::addRow (const juce::String& label, juce::Component* control, 
     rows.push_back ({ label, control, controlWidth });
 }
 
-int OverlayGroup::getPreferredHeight() const
+void OverlayGroup::setControlsEnabled (bool enabled)
 {
+    for (auto* control : controls)
+    {
+        control->setAlpha (enabled ? 1.0f : 0.45f);
+        control->setInterceptsMouseClicks (enabled, enabled);
+    }
+}
+
+int OverlayGroup::getPreferredHeight() const{
     return juce::roundToInt (headerHeight + (float) rows.size() * rowHeight + 6.0f);
 }
 
@@ -196,11 +204,26 @@ ExtendedOverlay::ExtendedOverlay (Type55AudioProcessor& processorToUse)
     addAndMakeVisible (closeKey);
     addAndMakeVisible (footerClose);
 
+    vintageToggle = std::make_unique<ParamToggle> (state, "global_vintageMode", midiLearn);
+    addAndMakeVisible (*vintageToggle);
+
     closeKey.onClick = [this] { close(); };
     footerClose.onClick = [this] { close(); };
 
     setWantsKeyboardFocus (true);
     setVisible (false);
+}
+
+void ExtendedOverlay::setVintageMode (bool vintageOnState)
+{
+    vintageOn = vintageOnState;
+
+    // PERFORMANCE, MICROTUNING, OSC/FILTER, ROUTING and KEYBED are extended features.
+    for (int i = 1; i <= 5; ++i)
+        if (auto* group = groups[i])
+            group->setControlsEnabled (! vintageOn);
+
+    repaint();
 }
 
 juce::Rectangle<float> ExtendedOverlay::dialogBounds() const
@@ -400,9 +423,15 @@ void ExtendedOverlay::paint (juce::Graphics& g)
     g.drawHorizontalLine ((int) (face.getBottom() - footerHeight), face.getX(), face.getRight());
 
     g.setColour (Palette::legendMuted);
-    g.setFont (type55::ui::font (8.0f, true));
-    g.drawText (utf8 ("VINTAGE PATH IS UNAFFECTED \xc2\xb7 CHANGES APPLY LIVE"),
-                juce::Rectangle<float> (face.getX() + 24.0f, face.getBottom() - 34.0f,
-                                        face.getWidth() - 140.0f, 20.0f),
+    g.setFont (type55::ui::font (7.3f, true));
+    g.drawText ("VINTAGE",
+                juce::Rectangle<float> (face.getX() + 64.0f, face.getBottom() - 34.0f, 70.0f, 20.0f),
+                juce::Justification::centredLeft, false);
+
+    g.setColour (vintageOn ? Palette::accentPerf : Palette::legendMuted);
+    g.drawText (vintageOn ? utf8 ("VINTAGE PATH ACTIVE \xc2\xb7 EXTENDED CONTROLS DISABLED")
+                          : utf8 ("EXTENDED PATH ACTIVE \xc2\xb7 CHANGES APPLY LIVE"),
+                juce::Rectangle<float> (face.getX() + 138.0f, face.getBottom() - 34.0f,
+                                        face.getWidth() - 270.0f, 20.0f),
                 juce::Justification::centredLeft, false);
 }

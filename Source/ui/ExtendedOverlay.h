@@ -17,6 +17,9 @@ public:
 
     void addRow (const juce::String& label, juce::Component* control, int controlWidth);
 
+    // Dims and disables every control in the group (Vintage mode).
+    void setControlsEnabled (bool enabled);
+
     void paint (juce::Graphics&) override;
     void resized() override;
 
@@ -56,6 +59,7 @@ public:
 
     void open();
     void close();
+    void setVintageMode (bool vintageOn);
 
 private:
     juce::Rectangle<float> dialogBounds() const;
@@ -68,6 +72,8 @@ private:
     MetalButton footerClose { "CLOSE" };
 
     std::unique_ptr<juce::FileChooser> scalaChooser;
+    std::unique_ptr<ParamToggle> vintageToggle;
+    bool vintageOn = true;
 
     juce::OwnedArray<OverlayGroup> groups;
 

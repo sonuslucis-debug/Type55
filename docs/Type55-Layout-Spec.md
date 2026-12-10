@@ -439,7 +439,7 @@ panel.
 | Title band | 54 du: small "TYPE 55", rule, "EXTENDED", 32 × 28 close key |
 | Tab strip | 34 du: **EXTENDED**, FX, ARP (FX/ARP reserved, disabled in v1) |
 | Body | padding 24 du horizontal, 3 columns of 305 du with 12 du gaps |
-| Footer | 42 du: "VINTAGE PATH IS UNAFFECTED · CHANGES APPLY LIVE" + CLOSE key |
+| Footer | 42 du: VINTAGE toggle + path status, CLOSE key |
 | Behaviour | Draggable by the title band; Esc, close key or scrim dismisses; no modal host dialog |
 | Motion | 120 ms fade/scale-in, optional; honour reduced-motion |
 
@@ -511,6 +511,13 @@ FX and ARP tabs keep the same shell and are not specified until those features a
 
 Extended-only face controls (`SYNC`, `RETRIG`, `TARGET`) are **active in Extended mode** and
 render **disabled at 45 %** in Vintage mode. They never move.
+
+Vintage mode is the default. While it is on, the engine snapshot neutralises every extended
+feature (velocity/aftertouch routing, key track, filter FM, osc sync, cross-mod, sub, noise to
+VCF 2, octave/transpose, drift/variance, microtuning), and the overlay dims and disables those
+groups. The toggle lives in the overlay footer, so it is always reachable. Voice allocation
+(mono/duo/poly) and oversampling are treated as playback and quality settings, not signal-path
+changes, and stay available in Vintage.
 
 ---
 

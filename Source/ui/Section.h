@@ -24,11 +24,18 @@ public:
              int gridColumns,
              float faderColumnWidth);
 
-    void addKnob   (int col, int tier, const juce::String& parameterID, const juce::String& label);
-    void addFader  (int col, const juce::String& parameterID, const juce::StringArray& label);
+    void addKnob   (int col, int tier, const juce::String& parameterID, const juce::String& label,
+                    bool extendedControl = false);
+    void addFader  (int col, const juce::String& parameterID, const juce::StringArray& label,
+                    bool extendedControl = false);
     void addChoice (int col, int tier, const juce::String& parameterID,
-                    const juce::StringArray& choices, const juce::StringArray& label);
-    void addToggle (int col, int tier, const juce::String& parameterID, const juce::String& label);
+                    const juce::StringArray& choices, const juce::StringArray& label,
+                    bool extendedControl = false);
+    void addToggle (int col, int tier, const juce::String& parameterID, const juce::String& label,
+                    bool extendedControl = false);
+
+    // Dims and disables the extended controls (Vintage mode).
+    void setExtendedControlsEnabled (bool enabled);
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -44,6 +51,7 @@ private:
         juce::Component* component = nullptr;
         juce::StringArray label;
         juce::Rectangle<int> labelBounds;
+        bool extended = false;
     };
 
     juce::AudioProcessorValueTreeState& state;

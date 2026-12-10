@@ -51,8 +51,11 @@ Working tree clean and pushed at `db42bcb`.
   again to clear a mapping.
 - Microtuning: EQUAL, JUST or a Scala .scl file, with a selectable root. The active scale is kept
   in the plugin state. Loading a .scl switches the system to SCALA automatically.
+- Vintage mode (default on): the engine snapshot neutralises every extended feature, the three
+  extended face controls dim to 45 % and the overlay's extended groups are disabled. Toggle in the
+  overlay footer. Poly and oversampling remain available.
 - Not yet tested in Cubase on the MacBook. That is the next real-world check.
-- Deliberately deferred: MPE and separate outputs.
+- Deliberately deferred: separate outputs. MPE is dropped: the owner has no MPE hardware.
 - The faceplate is frozen at spec v1.0; the overlay typography was enlarged without moving
   anything on the face.
 - Next step: oversampling (quality), MIDI learn, or the remaining Extended groups.
