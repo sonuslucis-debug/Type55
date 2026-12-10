@@ -1,5 +1,6 @@
 #include "Controls.h"
 #include "Fonts.h"
+#include "MidiLearnMenu.h"
 #include "Palette.h"
 
 namespace
@@ -15,8 +16,11 @@ namespace
     }
 }
 
-ParamKnob::ParamKnob (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID)
-    : attachment (state, parameterID, *this)
+ParamKnob::ParamKnob (juce::AudioProcessorValueTreeState& state, const juce::String& parameterIDToUse,
+                      MidiLearnManager& midiLearnToUse)
+    : attachment (state, parameterIDToUse, *this),
+      midiLearn (midiLearnToUse),
+      parameterID (parameterIDToUse)
 {
     setSliderStyle (juce::Slider::RotaryVerticalDrag);
     setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
@@ -30,8 +34,22 @@ ParamKnob::ParamKnob (juce::AudioProcessorValueTreeState& state, const juce::Str
         setDoubleClickReturnValue (true, parameter->convertFrom0to1 (parameter->getDefaultValue()));
 }
 
-ParamFader::ParamFader (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID)
-    : attachment (state, parameterID, *this)
+void ParamKnob::mouseDown (const juce::MouseEvent& event)
+{
+    if (event.mods.isPopupMenu())
+    {
+        showMidiLearnMenu (*this, midiLearn, parameterID);
+        return;
+    }
+
+    juce::Slider::mouseDown (event);
+}
+
+ParamFader::ParamFader (juce::AudioProcessorValueTreeState& state, const juce::String& parameterIDToUse,
+                        MidiLearnManager& midiLearnToUse)
+    : attachment (state, parameterIDToUse, *this),
+      midiLearn (midiLearnToUse),
+      parameterID (parameterIDToUse)
 {
     setSliderStyle (juce::Slider::LinearVertical);
     setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
@@ -42,15 +60,29 @@ ParamFader::ParamFader (juce::AudioProcessorValueTreeState& state, const juce::S
         setDoubleClickReturnValue (true, parameter->convertFrom0to1 (parameter->getDefaultValue()));
 }
 
-ParamChoice::ParamChoice (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID,
-                          const juce::StringArray& choicesToUse, float scaleForText)
+void ParamFader::mouseDown (const juce::MouseEvent& event)
+{
+    if (event.mods.isPopupMenu())
+    {
+        showMidiLearnMenu (*this, midiLearn, parameterID);
+        return;
+    }
+
+    juce::Slider::mouseDown (event);
+}
+
+ParamChoice::ParamChoice (juce::AudioProcessorValueTreeState& state, const juce::String& parameterIDToUse,
+                          const juce::StringArray& choicesToUse, MidiLearnManager& midiLearnToUse,
+                          float scaleForText)
     : choices (choicesToUse),
-      attachment (*parameterFor (state, parameterID),
+      attachment (*parameterFor (state, parameterIDToUse),
                   [this] (float newValue)
                   {
                       currentIndex = juce::roundToInt (newValue);
                       repaint();
                   }),
+      midiLearn (midiLearnToUse),
+      parameterID (parameterIDToUse),
       textScale (scaleForText)
 {
     attachment.sendInitialUpdate();
@@ -104,6 +136,12 @@ void ParamChoice::paint (juce::Graphics& g)
 
 void ParamChoice::mouseDown (const juce::MouseEvent& event)
 {
+    if (event.mods.isPopupMenu())
+    {
+        showMidiLearnMenu (*this, midiLearn, parameterID);
+        return;
+    }
+
     const auto count = juce::jmax (1, choices.size());
     const auto index = juce::jlimit (0, count - 1,
                                      (int) (event.position.x / juce::jmax (1.0f, (float) getWidth())
@@ -113,14 +151,16 @@ void ParamChoice::mouseDown (const juce::MouseEvent& event)
         attachment.setValueAsCompleteGesture ((float) index);
 }
 
-ParamToggle::ParamToggle (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID,
-                          float artScale)
-    : attachment (*parameterFor (state, parameterID),
+ParamToggle::ParamToggle (juce::AudioProcessorValueTreeState& state, const juce::String& parameterIDToUse,
+                          MidiLearnManager& midiLearnToUse, float artScale)
+    : attachment (*parameterFor (state, parameterIDToUse),
                   [this] (float newValue)
                   {
                       isOn = newValue > 0.5f;
                       repaint();
                   }),
+      midiLearn (midiLearnToUse),
+      parameterID (parameterIDToUse),
       scale (artScale)
 {
     attachment.sendInitialUpdate();
@@ -161,8 +201,14 @@ void ParamToggle::paint (juce::Graphics& g)
                   juce::AffineTransform::rotation (angle).translated (centre));
 }
 
-void ParamToggle::mouseDown (const juce::MouseEvent&)
+void ParamToggle::mouseDown (const juce::MouseEvent& event)
 {
+    if (event.mods.isPopupMenu())
+    {
+        showMidiLearnMenu (*this, midiLearn, parameterID);
+        return;
+    }
+
     attachment.setValueAsCompleteGesture (isOn ? 0.0f : 1.0f);
 }
 
@@ -206,14 +252,17 @@ void MetalButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
     g.drawText (getButtonText(), area, juce::Justification::centred, false);
 }
 
-ParamSliderH::ParamSliderH (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID)
-    : parameter (parameterFor (state, parameterID)),
+ParamSliderH::ParamSliderH (juce::AudioProcessorValueTreeState& state, const juce::String& parameterIDToUse,
+                            MidiLearnManager& midiLearnToUse)
+    : parameter (parameterFor (state, parameterIDToUse)),
       attachment (*parameter,
                   [this] (float newValue)
                   {
                       value = newValue;
                       repaint();
-                  })
+                  }),
+      midiLearn (midiLearnToUse),
+      parameterID (parameterIDToUse)
 {
     attachment.sendInitialUpdate();
     setMouseCursor (juce::MouseCursor::LeftRightResizeCursor);
@@ -267,6 +316,12 @@ void ParamSliderH::setFromPosition (float x)
 
 void ParamSliderH::mouseDown (const juce::MouseEvent& event)
 {
+    if (event.mods.isPopupMenu())
+    {
+        showMidiLearnMenu (*this, midiLearn, parameterID);
+        return;
+    }
+
     attachment.beginGesture();
     setFromPosition (event.position.x);
 }
@@ -281,15 +336,17 @@ void ParamSliderH::mouseUp (const juce::MouseEvent&)
     attachment.endGesture();
 }
 
-ParamStepper::ParamStepper (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID,
-                            bool showOmniWhenZero)
-    : parameter (parameterFor (state, parameterID)),
+ParamStepper::ParamStepper (juce::AudioProcessorValueTreeState& state, const juce::String& parameterIDToUse,
+                            MidiLearnManager& midiLearnToUse, bool showOmniWhenZero)
+    : parameter (parameterFor (state, parameterIDToUse)),
       attachment (*parameter,
                   [this] (float newValue)
                   {
                       value = newValue;
                       repaint();
                   }),
+      midiLearn (midiLearnToUse),
+      parameterID (parameterIDToUse),
       omniAtZero (showOmniWhenZero)
 {
     attachment.sendInitialUpdate();
@@ -342,5 +399,11 @@ void ParamStepper::nudge (int direction)
 
 void ParamStepper::mouseDown (const juce::MouseEvent& event)
 {
+    if (event.mods.isPopupMenu())
+    {
+        showMidiLearnMenu (*this, midiLearn, parameterID);
+        return;
+    }
+
     nudge (event.position.x < (float) getWidth() * 0.5f ? -1 : 1);
 }

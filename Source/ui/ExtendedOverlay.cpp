@@ -118,6 +118,7 @@ ExtendedOverlay::ExtendedOverlay (Type55AudioProcessor& processorToUse)
     : processorRef (processorToUse)
 {
     auto& state = processorToUse.getAPVTS();
+    auto& midiLearn = processorToUse.getMidiLearnManager();
 
     auto addGroup = [this] (const juce::String& name, juce::Colour accent,
                             const juce::String& status)
@@ -131,52 +132,53 @@ ExtendedOverlay::ExtendedOverlay (Type55AudioProcessor& processorToUse)
     {
         auto* voice = addGroup ("VOICE", Palette::accentPerf, "MONO");
         voice->addRow ("NOTE PRIORITY",
-                       new ParamChoice (state, "global_notePriority", { "LAST", "LOW", "HIGH" }, 1.35f), 120);
-        voice->addRow ("BEND RANGE", new ParamStepper (state, "global_pitchBendRange"), 90);
+                       new ParamChoice (state, "global_notePriority", { "LAST", "LOW", "HIGH" }, midiLearn, 1.35f), 120);
+        voice->addRow ("BEND RANGE", new ParamStepper (state, "global_pitchBendRange", midiLearn), 90);
 
         auto* performance = addGroup ("PERFORMANCE", Palette::accentPerf, "LIVE");
         performance->addRow (utf8 ("VELOCITY \xe2\x86\x92 VCA"),
-                             new ParamSliderH (state, "perf_velocityToVca"), 86);
+                             new ParamSliderH (state, "perf_velocityToVca", midiLearn), 86);
         performance->addRow (utf8 ("VELOCITY \xe2\x86\x92 VCF"),
-                             new ParamSliderH (state, "perf_velocityToVcf"), 86);
+                             new ParamSliderH (state, "perf_velocityToVcf", midiLearn), 86);
         performance->addRow (utf8 ("AFTERTOUCH \xe2\x86\x92 VCF"),
-                             new ParamSliderH (state, "perf_aftertouchToVcf"), 86);
+                             new ParamSliderH (state, "perf_aftertouchToVcf", midiLearn), 86);
         performance->addRow (utf8 ("AFTERTOUCH \xe2\x86\x92 LFO"),
-                             new ParamSliderH (state, "perf_aftertouchToLfo"), 86);
-        performance->addRow ("DRIFT", new ParamSliderH (state, "global_drift"), 86);
-        performance->addRow ("VARIANCE", new ParamSliderH (state, "global_variance"), 86);
+                             new ParamSliderH (state, "perf_aftertouchToLfo", midiLearn), 86);
+        performance->addRow ("DRIFT", new ParamSliderH (state, "global_drift", midiLearn), 86);
+        performance->addRow ("VARIANCE", new ParamSliderH (state, "global_variance", midiLearn), 86);
     }
 
     // Column 2
     {
         auto* osc = addGroup ("OSC / FILTER", Palette::accentVcf, "VCO");
-        osc->addRow ("KEY TRACK VCF 1", new ParamSliderH (state, "vcf1_keyTrack"), 86);
-        osc->addRow ("KEY TRACK VCF 2", new ParamSliderH (state, "vcf2_keyTrack"), 86);
-        osc->addRow ("FILTER FM", new ParamSliderH (state, "vcf_filterFm"), 86);
-        osc->addRow ("OSC SYNC", new ParamToggle (state, "osc_sync", 1.3f), 50);
-        osc->addRow ("CROSS-MOD", new ParamSliderH (state, "osc_crossMod"), 86);
-        osc->addRow ("SUB LEVEL", new ParamSliderH (state, "osc_subLevel"), 86);
+        osc->addRow ("KEY TRACK VCF 1", new ParamSliderH (state, "vcf1_keyTrack", midiLearn), 86);
+        osc->addRow ("KEY TRACK VCF 2", new ParamSliderH (state, "vcf2_keyTrack", midiLearn), 86);
+        osc->addRow ("FILTER FM", new ParamSliderH (state, "vcf_filterFm", midiLearn), 86);
+        osc->addRow ("OSC SYNC", new ParamToggle (state, "osc_sync", midiLearn, 1.3f), 50);
+        osc->addRow ("CROSS-MOD", new ParamSliderH (state, "osc_crossMod", midiLearn), 86);
+        osc->addRow ("SUB LEVEL", new ParamSliderH (state, "osc_subLevel", midiLearn), 86);
 
         auto* routing = addGroup ("ROUTING", Palette::accentMixer, "MIXER");
         routing->addRow (utf8 ("NOISE \xe2\x86\x92 VCF 2"),
-                         new ParamSliderH (state, "mix_noiseToVcf2"), 86);
+                         new ParamSliderH (state, "mix_noiseToVcf2", midiLearn), 86);
     }
 
     // Column 3
     {
         auto* keybed = addGroup ("KEYBED", Palette::accentEg, "C2 - B4");
-        keybed->addRow ("OCTAVE SHIFT", new ParamStepper (state, "global_octaveShift"), 90);
-        keybed->addRow ("TRANSPOSE", new ParamStepper (state, "global_transpose"), 96);
+        keybed->addRow ("OCTAVE SHIFT", new ParamStepper (state, "global_octaveShift", midiLearn), 90);
+        keybed->addRow ("TRANSPOSE", new ParamStepper (state, "global_transpose", midiLearn), 96);
         keybed->addRow ("VELOCITY CURVE",
-                        new ParamChoice (state, "perf_velocityCurve", { "LIN", "SOFT", "HARD" }, 1.35f), 130);
+                        new ParamChoice (state, "perf_velocityCurve", { "LIN", "SOFT", "HARD" }, midiLearn, 1.35f), 130);
 
         auto* quality = addGroup ("QUALITY", Palette::accentVca, "GLOBAL");
         quality->addRow ("OVERSAMPLING",
                          new ParamChoice (state, "global_quality",
                                           { utf8 ("1\xc3\x97"), utf8 ("2\xc3\x97"),
-                                            utf8 ("4\xc3\x97"), utf8 ("8\xc3\x97") }, 1.35f), 130);
+                                            utf8 ("4\xc3\x97"), utf8 ("8\xc3\x97") },
+                                          midiLearn, 1.35f), 130);
         quality->addRow ("MIDI CHANNEL",
-                         new ParamStepper (state, "global_midiChannel", true), 104);
+                         new ParamStepper (state, "global_midiChannel", midiLearn, true), 104);
     }
 
     addAndMakeVisible (closeKey);

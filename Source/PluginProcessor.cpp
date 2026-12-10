@@ -22,7 +22,8 @@ Type55AudioProcessor::Type55AudioProcessor()
     : AudioProcessor (BusesProperties()
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "PARAMETERS", createParameterLayout()),
-      presetManager (apvts)
+      presetManager (apvts),
+      midiLearnManager (apvts)
 {
     cacheParameterPointers();
 }
@@ -338,6 +339,16 @@ void Type55AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
 
     keyboardState.processNextMidiBuffer (midiMessages, 0, buffer.getNumSamples(), true);
 
+    for (const auto metadata : midiMessages)
+    {
+        const auto message = metadata.getMessage();
+
+        if (message.isController())
+            midiLearnManager.handleController (message.getControllerNumber(),
+                                               message.getChannel(),
+                                               message.getControllerValue());
+    }
+
     engine.setParams (buildParams());
     engine.process (buffer, midiMessages);
 }
@@ -357,7 +368,11 @@ void Type55AudioProcessor::setStateInformation (const void* data, int sizeInByte
 {
     if (auto state = getXmlFromBinary (data, sizeInBytes))
         if (state->hasTagName (apvts.state.getType()))
+        {
             apvts.replaceState (juce::ValueTree::fromXml (*state));
+            midiLearnManager.restoreFromState();
+            presetManager.refresh();
+        }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

@@ -24,6 +24,7 @@ namespace
 
 Section::Section (juce::AudioProcessorValueTreeState& stateToUse,
                   Type55LookAndFeel& lookAndFeelToUse,
+                  MidiLearnManager& midiLearnToUse,
                   int sectionNumber,
                   const juce::String& sectionTitle,
                   juce::Colour accentColour,
@@ -33,6 +34,7 @@ Section::Section (juce::AudioProcessorValueTreeState& stateToUse,
                   float faderColumnWidth)
     : state (stateToUse),
       lookAndFeel (lookAndFeelToUse),
+      midiLearn (midiLearnToUse),
       number (sectionNumber),
       title (sectionTitle),
       accent (accentColour),
@@ -46,7 +48,7 @@ Section::Section (juce::AudioProcessorValueTreeState& stateToUse,
 
 void Section::addKnob (int col, int tier, const juce::String& parameterID, const juce::String& label)
 {
-    auto* knob = new ParamKnob (state, parameterID);
+    auto* knob = new ParamKnob (state, parameterID, midiLearn);
     knob->setLookAndFeel (&lookAndFeel);
     components.add (knob);
     addAndMakeVisible (knob);
@@ -57,7 +59,7 @@ void Section::addKnob (int col, int tier, const juce::String& parameterID, const
 
 void Section::addFader (int col, const juce::String& parameterID, const juce::StringArray& label)
 {
-    auto* fader = new ParamFader (state, parameterID);
+    auto* fader = new ParamFader (state, parameterID, midiLearn);
     fader->setLookAndFeel (&lookAndFeel);
     components.add (fader);
     addAndMakeVisible (fader);
@@ -69,7 +71,7 @@ void Section::addFader (int col, const juce::String& parameterID, const juce::St
 void Section::addChoice (int col, int tier, const juce::String& parameterID,
                          const juce::StringArray& choices, const juce::StringArray& label)
 {
-    auto* choice = new ParamChoice (state, parameterID, choices);
+    auto* choice = new ParamChoice (state, parameterID, choices, midiLearn);
     components.add (choice);
     addAndMakeVisible (choice);
 
@@ -79,7 +81,7 @@ void Section::addChoice (int col, int tier, const juce::String& parameterID,
 
 void Section::addToggle (int col, int tier, const juce::String& parameterID, const juce::String& label)
 {
-    auto* toggle = new ParamToggle (state, parameterID);
+    auto* toggle = new ParamToggle (state, parameterID, midiLearn);
     components.add (toggle);
     addAndMakeVisible (toggle);
 

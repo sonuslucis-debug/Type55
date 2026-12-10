@@ -4,6 +4,8 @@
 
 #include "Type55LookAndFeel.h"
 
+#include "../midi/MidiLearnManager.h"
+
 /*
     One printed section of the faceplate: accent rule, wash, title, number, divider
     and a fixed grid of controls. Geometry follows the locked layout spec.
@@ -13,6 +15,7 @@ class Section final : public juce::Component
 public:
     Section (juce::AudioProcessorValueTreeState& state,
              Type55LookAndFeel& lookAndFeel,
+             MidiLearnManager& midiLearn,
              int sectionNumber,
              const juce::String& sectionTitle,
              juce::Colour accentColour,
@@ -45,6 +48,7 @@ private:
 
     juce::AudioProcessorValueTreeState& state;
     Type55LookAndFeel& lookAndFeel;
+    MidiLearnManager& midiLearn;
 
     int number = 0;
     juce::String title;

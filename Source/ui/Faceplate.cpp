@@ -71,7 +71,7 @@ void Faceplate::buildSections()
     for (int index = 0; index < 2; ++index)
     {
         const auto voice = juce::String (index + 1);
-        auto* section = sections.add (new Section (state, lookAndFeel,
+        auto* section = sections.add (new Section (state, lookAndFeel, processorRef.getMidiLearnManager(),
                                                    1 + index, "VCO " + voice,
                                                    accentVco,
                                                    wash (accentVco, 0.26f),
@@ -90,7 +90,7 @@ void Faceplate::buildSections()
     }
 
     {
-        auto* mixer = sections.add (new Section (state, lookAndFeel, 3, "MIXER",
+        auto* mixer = sections.add (new Section (state, lookAndFeel, processorRef.getMidiLearnManager(), 3, "MIXER",
                                                  accentMixer,
                                                  wash (accentMixer, 0.24f),
                                                  wash (accentMixer, 0.09f),
@@ -111,7 +111,7 @@ void Faceplate::buildSections()
     for (int index = 0; index < 2; ++index)
     {
         const auto filter = juce::String (index + 1);
-        auto* section = sections.add (new Section (state, lookAndFeel,
+        auto* section = sections.add (new Section (state, lookAndFeel, processorRef.getMidiLearnManager(),
                                                    4 + index, "VCF " + filter,
                                                    accentVcf,
                                                    wash (accentVcf, 0.25f),
@@ -133,7 +133,7 @@ void Faceplate::buildSections()
     for (int index = 0; index < 2; ++index)
     {
         const auto amplifier = juce::String (index + 1);
-        auto* section = sections.add (new Section (state, lookAndFeel,
+        auto* section = sections.add (new Section (state, lookAndFeel, processorRef.getMidiLearnManager(),
                                                    6 + index, "VCA " + amplifier,
                                                    accentVca,
                                                    wash (accentVca, 0.22f),
@@ -154,7 +154,7 @@ void Faceplate::buildSections()
     for (int index = 0; index < 2; ++index)
     {
         const auto envelope = juce::String (index + 1);
-        auto* section = sections.add (new Section (state, lookAndFeel,
+        auto* section = sections.add (new Section (state, lookAndFeel, processorRef.getMidiLearnManager(),
                                                    8 + index, "EG " + envelope,
                                                    accentEg,
                                                    wash (accentEg, 0.25f),
@@ -172,7 +172,7 @@ void Faceplate::buildSections()
     }
 
     {
-        auto* lfoSection = sections.add (new Section (state, lookAndFeel, 10, "LFO",
+        auto* lfoSection = sections.add (new Section (state, lookAndFeel, processorRef.getMidiLearnManager(), 10, "LFO",
                                                       accentLfo,
                                                       wash (accentLfo, 0.24f),
                                                       wash (accentLfo, 0.085f),
@@ -191,7 +191,7 @@ void Faceplate::buildSections()
     }
 
     {
-        auto* performance = sections.add (new Section (state, lookAndFeel, 11, "PERFORMANCE",
+        auto* performance = sections.add (new Section (state, lookAndFeel, processorRef.getMidiLearnManager(), 11, "PERFORMANCE",
                                                        accentPerf,
                                                        wash (accentPerf, 0.21f),
                                                        wash (accentPerf, 0.08f),
