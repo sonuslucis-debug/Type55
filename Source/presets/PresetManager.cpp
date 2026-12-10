@@ -104,7 +104,7 @@ void PresetManager::refresh()
 
     if (folder.isDirectory())
     {
-        auto files = folder.findChildFiles (juce::File::findFiles, false, "*.t55p.json");
+        auto files = folder.findChildFiles (juce::File::findFiles, false, "*.t55p;*.t55p.json");
         files.sort();
 
         for (int i = 0; i < files.size(); ++i)
@@ -228,11 +228,11 @@ juce::File PresetManager::uniqueFileFor (const juce::String& name) const
     const auto folder = getUserFolder();
     const auto base = juce::File::createLegalFileName (name);
 
-    auto candidate = folder.getChildFile (base + ".t55p.json");
+    auto candidate = folder.getChildFile (base + ".t55p");
     int suffix = 2;
 
     while (candidate.existsAsFile())
-        candidate = folder.getChildFile (base + " " + juce::String (suffix++) + ".t55p.json");
+        candidate = folder.getChildFile (base + " " + juce::String (suffix++) + ".t55p");
 
     return candidate;
 }
@@ -275,8 +275,8 @@ bool PresetManager::exportPreset (const juce::File& file)
 
     auto target = file;
 
-    if (! target.hasFileExtension ("json"))
-        target = target.withFileExtension ("t55p.json");
+    if (! target.hasFileExtension ("t55p"))
+        target = target.withFileExtension ("t55p");
 
     return target.replaceWithText (
         juce::JSON::toString (makePresetObject (getCurrentName(), "Exported"), true));
@@ -317,8 +317,8 @@ bool PresetManager::exportBank (const juce::File& file)
 
     auto target = file;
 
-    if (! target.hasFileExtension ("json"))
-        target = target.withFileExtension ("t55bank.json");
+    if (! target.hasFileExtension ("t55b"))
+        target = target.withFileExtension ("t55b");
 
     juce::Array<juce::var> presets;
 

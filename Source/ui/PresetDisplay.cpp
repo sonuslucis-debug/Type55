@@ -174,16 +174,16 @@ void PresetDisplay::chooseFile (bool saving, bool bank)
 {
     const auto folder = PresetManager::getUserFolder();
 
-    const auto defaultName = bank ? "Type 55 Bank.t55bank.json"
+    const auto defaultName = bank ? "Type 55 Bank.t55b"
                                   : juce::File::createLegalFileName (
                                         processorRef.getPresetManager().getCurrentName())
-                                        + ".t55p.json";
+                                        + ".t55p";
 
     chooser = std::make_unique<juce::FileChooser> (
         bank ? (saving ? "Export bank" : "Import bank")
              : (saving ? "Export preset" : "Import preset"),
         folder.getChildFile (defaultName),
-        "*.json");
+        bank ? "*.t55b;*.t55bank.json" : "*.t55p;*.t55p.json");
 
     const auto browserFlags = saving ? juce::FileBrowserComponent::saveMode
                                         | juce::FileBrowserComponent::canSelectFiles

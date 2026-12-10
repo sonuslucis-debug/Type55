@@ -444,7 +444,7 @@ fx_reverbMix, fx_reverbSize, fx_reverbDamp, fx_drive
 
 ### 6.5 Preset model
 
-Use a versioned JSON file, e.g. `MyBass.t55p.json` (or `.t55p` with JSON inside):
+Use a versioned JSON file with a `.t55p` extension (JSON inside):
 
 ```json
 {
@@ -471,10 +471,11 @@ Use a versioned JSON file, e.g. `MyBass.t55p.json` (or `.t55p` with JSON inside)
 **Implemented:** `PresetManager` (`Source/presets/`) stores parameters by stable ID as
 normalised 0-1 values, so unknown keys are ignored and missing ones keep their current value.
 Factory patches live in code; user patches are written to
-`%USERPROFILE%\Documents\Type 55\Patches\*.t55p.json`. Banks use
-`{ "format": "Type55Bank", "presets": [ ... ] }` saved as `*.t55bank.json`. The program window
+`%USERPROFILE%\Documents\Type 55\Patches\*.t55p`. Banks use
+`{ "format": "Type55Bank", "presets": [ ... ] }` saved as `*.t55b`. The program window
 in the header is the browser: click it for factory/user patches, Save As, Import/Export Preset
-and Import/Export Bank (file dialogs).
+and Import/Export Bank (file dialogs). Files written by earlier builds with a `.t55p.json`
+suffix are still read.
 
 Rules:
 
