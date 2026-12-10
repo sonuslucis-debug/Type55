@@ -39,6 +39,8 @@ Working tree clean and pushed at `db42bcb`.
   ROUTING, KEYBED, QUALITY. Its controls all drive real DSP.
 - CI: Windows builds and passes the engine test; the macOS job is manual-only because runners
   were never allocated for this repo. Build on the MacBook with `./build.sh`.
+- Preset browser: the program window lists factory and user patches, with Save As and
+  Import/Export Preset and Bank.
 - Not yet tested in Cubase on the MacBook. That is the next real-world check.
 - Deliberately deferred: Duo/poly/unison (the face `VOICE` switch is still inert), oversampling,
   MPE, microtuning, preset browser/program window, MIDI learn, separate outputs.
@@ -465,6 +467,14 @@ Use a versioned JSON file, e.g. `MyBass.t55p.json` (or `.t55p` with JSON inside)
   }
 }
 ```
+
+**Implemented:** `PresetManager` (`Source/presets/`) stores parameters by stable ID as
+normalised 0-1 values, so unknown keys are ignored and missing ones keep their current value.
+Factory patches live in code; user patches are written to
+`%USERPROFILE%\Documents\Type 55\Patches\*.t55p.json`. Banks use
+`{ "format": "Type55Bank", "presets": [ ... ] }` saved as `*.t55bank.json`. The program window
+in the header is the browser: click it for factory/user patches, Save As, Import/Export Preset
+and Import/Export Bank (file dialogs).
 
 Rules:
 

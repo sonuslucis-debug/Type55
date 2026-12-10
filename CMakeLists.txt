@@ -45,8 +45,10 @@ target_sources(Type55 PRIVATE
     Source/ui/Faceplate.cpp
     Source/ui/Keyboard.cpp
     Source/ui/MeterDisplay.cpp
+    Source/ui/PresetDisplay.cpp
     Source/ui/Section.cpp
     Source/ui/Type55LookAndFeel.cpp
+    Source/presets/PresetManager.cpp
 )
 
 target_compile_definitions(Type55 PRIVATE

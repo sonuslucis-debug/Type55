@@ -34,13 +34,15 @@ Faceplate::Faceplate (Type55AudioProcessor& processorToUse)
       keyboard (processorToUse.getKeyboardState()),
       meterLeft (std::make_unique<MeterDisplay> (processorToUse, 1)),
       meterRight (std::make_unique<MeterDisplay> (processorToUse, 2)),
-      overlay (std::make_unique<ExtendedOverlay> (processorToUse))
+      overlay (std::make_unique<ExtendedOverlay> (processorToUse)),
+      presetDisplay (std::make_unique<PresetDisplay> (processorToUse))
 {
     setLookAndFeel (&lookAndFeel);
     addAndMakeVisible (keyboard);
     addAndMakeVisible (*meterLeft);
     addAndMakeVisible (*meterRight);
     addAndMakeVisible (extendedButton);
+    addAndMakeVisible (*presetDisplay);
 
     addChildComponent (*overlay);
     extendedButton.onClick = [this] { overlay->open(); };
@@ -225,6 +227,9 @@ void Faceplate::resized()
     extendedButton.setBounds (juce::roundToInt (faceX + 1118.0f),
                               juce::roundToInt (faceY + 92.0f), 62, 17);
 
+    presetDisplay->setBounds (juce::roundToInt (faceX + 452.0f),
+                              juce::roundToInt (faceY + 36.0f), 190, 52);
+
     overlay->setBounds (getLocalBounds());
 }
 
@@ -359,29 +364,6 @@ void Faceplate::paintProgramWindow (juce::Graphics& g)
     g.setColour (Palette::legendMuted);
     g.setFont (type55::ui::font (6.2f, true));
     g.drawText ("PROGRAM", juce::Rectangle<float> (x, faceY + 24.0f, width, 10.0f),
-                juce::Justification::centred, false);
-
-    const auto window = juce::Rectangle<float> (x, faceY + 36.0f, width, 52.0f);
-
-    juce::ColourGradient glass (juce::Colour (0xff1e1f21), 0.0f, window.getY(),
-                                juce::Colour (0xff0f1011), 0.0f, window.getBottom(), false);
-    g.setGradientFill (glass);
-    g.fillRoundedRectangle (window, 2.0f);
-
-    g.setColour (juce::Colour (0xff3a3b3d));
-    g.drawRoundedRectangle (window.reduced (0.5f), 2.0f, 1.0f);
-
-    g.setColour (juce::Colours::black.withAlpha (0.5f));
-    g.drawRoundedRectangle (window.reduced (2.5f), 1.5f, 1.0f);
-
-    g.setColour (Palette::amber);
-    g.setFont (type55::ui::font (17.0f, true));
-    g.drawText ("A01", window.withTrimmedTop (5.0f).withHeight (22.0f),
-                juce::Justification::centred, false);
-
-    g.setColour (Palette::amber.withAlpha (0.75f));
-    g.setFont (type55::ui::font (6.8f, true));
-    g.drawText ("INIT PATCH", window.withTrimmedTop (28.0f).withHeight (12.0f),
                 juce::Justification::centred, false);
 }
 

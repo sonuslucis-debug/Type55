@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include "dsp/Type55Engine.h"
+#include "presets/PresetManager.h"
 
 #include <atomic>
 #include <unordered_map>
@@ -39,6 +40,8 @@ public:
 
     juce::AudioProcessorValueTreeState& getAPVTS() noexcept { return apvts; }
 
+    PresetManager& getPresetManager() noexcept { return presetManager; }
+
     juce::MidiKeyboardState& getKeyboardState() noexcept { return keyboardState; }
 
     void setPitchWheel (float value) noexcept { pitchWheel.store (juce::jlimit (-1.0f, 1.0f, value)); }
@@ -63,6 +66,8 @@ private:
     type55::Params buildParams() const;
 
     juce::AudioProcessorValueTreeState apvts;
+
+    PresetManager presetManager;
 
     std::unordered_map<juce::String, std::atomic<float>*> paramPointers;
 

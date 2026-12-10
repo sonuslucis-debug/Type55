@@ -6,6 +6,7 @@
 #include "ExtendedOverlay.h"
 #include "Keyboard.h"
 #include "MeterDisplay.h"
+#include "PresetDisplay.h"
 #include "Section.h"
 #include "Type55LookAndFeel.h"
 
@@ -50,6 +51,7 @@ private:
     juce::OwnedArray<Section> sections;
     std::unique_ptr<MeterDisplay> meterLeft, meterRight;
     std::unique_ptr<ExtendedOverlay> overlay;
+    std::unique_ptr<PresetDisplay> presetDisplay;
     MetalButton extendedButton { "EXTENDED" };
 
     int draggingWheel = 0;
