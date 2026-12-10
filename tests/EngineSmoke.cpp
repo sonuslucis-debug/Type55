@@ -286,6 +286,46 @@ int main()
                "LFO free rate is unchanged");
     }
 
+    // Sustain pedal holds notes until it is released.
+    {
+        engine.reset();
+
+        type55::Params sustain;
+        engine.setParams (sustain);
+
+        juce::MidiBuffer on;
+        on.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+        buffer.clear();
+        engine.process (buffer, on);
+
+        juce::MidiBuffer pedalDown;
+        pedalDown.addEvent (juce::MidiMessage::controllerEvent (1, 64, 127), 0);
+        pedalDown.addEvent (juce::MidiMessage::noteOff (1, 60), 1);
+        buffer.clear();
+        engine.process (buffer, pedalDown);
+
+        for (int block = 0; block < 20; ++block)
+        {
+            buffer.clear();
+            engine.process (buffer, empty);
+        }
+
+        check (rmsOf (buffer) > 0.005f, "sustain pedal holds the note");
+
+        juce::MidiBuffer pedalUp;
+        pedalUp.addEvent (juce::MidiMessage::controllerEvent (1, 64, 0), 0);
+        buffer.clear();
+        engine.process (buffer, pedalUp);
+
+        for (int block = 0; block < 400; ++block)
+        {
+            buffer.clear();
+            engine.process (buffer, empty);
+        }
+
+        check (rmsOf (buffer) < 1.0e-4f, "sustain release stops the note");
+    }
+
     // Tuning systems.
     {        type55::Params tuning;
         engine.setParams (tuning);

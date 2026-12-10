@@ -257,6 +257,8 @@ void Engine::reset()
     lfo.reset();
 
     heldOrder.clear();
+    sustainedNotes.clear();
+    sustainPedal = false;
     std::fill (std::begin (held), std::end (held), false);
 
     gate1 = false;
@@ -699,6 +701,18 @@ void Engine::handleMidi (const juce::MidiMessage& message) noexcept
     {
         midiModWheel = (float) message.getControllerValue() / 127.0f;
     }
+    else if (message.isController() && message.getControllerNumber() == 64)
+    {
+        const auto down = message.getControllerValue() >= 64;
+
+        if (down != sustainPedal)
+        {
+            sustainPedal = down;
+
+            if (! down)
+                releaseSustained();
+        }
+    }
     else if (message.isChannelPressure())
     {
         aftertouch = (float) message.getChannelPressureValue() / 127.0f;
@@ -717,6 +731,9 @@ void Engine::noteOn (int note, float newVelocity) noexcept
 {
     if (note < 0 || note > 127)
         return;
+
+    sustainedNotes.erase (std::remove (sustainedNotes.begin(), sustainedNotes.end(), note),
+                          sustainedNotes.end());
 
     if (params.voiceMode == 2)
     {
@@ -759,6 +776,32 @@ void Engine::noteOff (int note) noexcept
     if (note < 0 || note > 127)
         return;
 
+    // Sustain pedal holds the note until it is released.
+    if (sustainPedal)
+    {
+        if (std::find (sustainedNotes.begin(), sustainedNotes.end(), note) == sustainedNotes.end())
+            sustainedNotes.push_back (note);
+
+        return;
+    }
+
+    releaseNote (note);
+}
+
+void Engine::releaseSustained() noexcept
+{
+    const auto notes = sustainedNotes;
+    sustainedNotes.clear();
+
+    for (const auto note : notes)
+        releaseNote (note);
+}
+
+void Engine::releaseNote (int note) noexcept
+{
+    if (note < 0 || note > 127)
+        return;
+
     if (params.voiceMode == 2)
     {
         polyNoteOff (note);
@@ -783,6 +826,7 @@ void Engine::noteOff (int note) noexcept
 void Engine::allNotesOff() noexcept
 {
     heldOrder.clear();
+    sustainedNotes.clear();
     std::fill (std::begin (held), std::end (held), false);
 
     gate1 = false;

@@ -31,6 +31,11 @@ public:
     const std::vector<Entry>& getEntries() const noexcept { return entries; }
 
     bool load (int index);
+    bool loadRelative (int delta);
+
+    bool isUserPreset (int index) const;
+    bool renameUserPreset (int index, const juce::String& newName);
+    bool deleteUserPreset (int index);
 
     // Library save (writes into the user folder).
     bool saveUserPreset (const juce::String& name);

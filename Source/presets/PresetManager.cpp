@@ -198,6 +198,76 @@ bool PresetManager::load (int index)
     return true;
 }
 
+bool PresetManager::loadRelative (int delta)
+{
+    if (entries.empty())
+        return false;
+
+    const auto count = (int) entries.size();
+    const auto next = ((currentIndex + delta) % count + count) % count;
+
+    return load (next);
+}
+
+bool PresetManager::isUserPreset (int index) const
+{
+    return index >= 0 && index < (int) entries.size() && ! entries[(size_t) index].factory;
+}
+
+bool PresetManager::renameUserPreset (int index, const juce::String& newName)
+{
+    if (! isUserPreset (index))
+        return false;
+
+    const auto trimmed = newName.trim();
+
+    if (trimmed.isEmpty())
+        return false;
+
+    const auto& entry = entries[(size_t) index];
+    auto parsed = juce::JSON::parse (entry.file.loadFileAsString());
+
+    if (parsed.isVoid())
+        return false;
+
+    if (auto* root = parsed.getDynamicObject())
+        if (auto* meta = root->getProperty ("meta").getDynamicObject())
+            meta->setProperty ("name", trimmed);
+
+    const auto folder = getUserFolder();
+    const auto target = folder.getChildFile (juce::File::createLegalFileName (trimmed) + ".t55p");
+
+    if (! target.replaceWithText (juce::JSON::toString (parsed, true)))
+        return false;
+
+    if (target != entry.file)
+        entry.file.deleteFile();
+
+    refresh();
+
+    for (int i = 0; i < (int) entries.size(); ++i)
+        if (entries[(size_t) i].file == target)
+            currentIndex = i;
+
+    state.state.setProperty ("presetName", trimmed, nullptr);
+    return true;
+}
+
+bool PresetManager::deleteUserPreset (int index)
+{
+    if (! isUserPreset (index))
+        return false;
+
+    if (! entries[(size_t) index].file.deleteFile())
+        return false;
+
+    refresh();
+    currentIndex = juce::jlimit (0, juce::jmax (0, (int) entries.size() - 1), currentIndex);
+    state.state.setProperty ("presetName", getCurrentName(), nullptr);
+
+    return true;
+}
+
 juce::var PresetManager::makePresetObject (const juce::String& name,
                                            const juce::String& category) const
 {

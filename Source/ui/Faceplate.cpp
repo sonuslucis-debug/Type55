@@ -43,6 +43,20 @@ Faceplate::Faceplate (Type55AudioProcessor& processorToUse)
     addAndMakeVisible (*meterRight);
     addAndMakeVisible (extendedButton);
     addAndMakeVisible (*presetDisplay);
+    addAndMakeVisible (prevPresetButton);
+    addAndMakeVisible (nextPresetButton);
+
+    prevPresetButton.onClick = [this]
+    {
+        processorRef.getPresetManager().loadRelative (-1);
+        presetDisplay->repaint();
+    };
+
+    nextPresetButton.onClick = [this]
+    {
+        processorRef.getPresetManager().loadRelative (1);
+        presetDisplay->repaint();
+    };
 
     addChildComponent (*overlay);
     extendedButton.onClick = [this] { overlay->open(); };
@@ -246,6 +260,11 @@ void Faceplate::resized()
 
     presetDisplay->setBounds (juce::roundToInt (faceX + 452.0f),
                               juce::roundToInt (faceY + 36.0f), 190, 52);
+
+    prevPresetButton.setBounds (juce::roundToInt (faceX + 520.0f),
+                                juce::roundToInt (faceY + 92.0f), 24, 18);
+    nextPresetButton.setBounds (juce::roundToInt (faceX + 550.0f),
+                                juce::roundToInt (faceY + 92.0f), 24, 18);
 
     overlay->setBounds (getLocalBounds());
 }

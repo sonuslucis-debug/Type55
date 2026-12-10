@@ -24,6 +24,8 @@ public:
 private:
     void showMenu();
     void showSaveDialog();
+    void showRenameDialog();
+    void showDeleteDialog();
     void chooseFile (bool saving, bool bank);
 
     Type55AudioProcessor& processorRef;

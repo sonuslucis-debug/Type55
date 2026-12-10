@@ -213,6 +213,8 @@ private:
 
     void noteOn (int note, float velocity) noexcept;
     void noteOff (int note) noexcept;
+    void releaseNote (int note) noexcept;
+    void releaseSustained() noexcept;
     void allNotesOff() noexcept;
 
     int  selectNote() const noexcept;
@@ -235,6 +237,8 @@ private:
 
     // Note stack
     std::vector<int> heldOrder;
+    std::vector<int> sustainedNotes;
+    bool sustainPedal = false;
     bool  held[128] {};
     bool  gate1 = false, gate2 = false;
     int   note1 = -1, note2 = -1;

@@ -212,8 +212,9 @@ void ParamToggle::mouseDown (const juce::MouseEvent& event)
     attachment.setValueAsCompleteGesture (isOn ? 0.0f : 1.0f);
 }
 
-MetalButton::MetalButton (const juce::String& buttonText)
-    : juce::Button (buttonText)
+MetalButton::MetalButton (const juce::String& buttonText, float textHeight)
+    : juce::Button (buttonText),
+      labelHeight (textHeight)
 {
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
@@ -248,7 +249,7 @@ void MetalButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
     }
 
     g.setColour (juce::Colour (0xff3a3c3e));
-    g.setFont (type55::ui::font (6.2f, true));
+    g.setFont (type55::ui::font (labelHeight, true));
     g.drawText (getButtonText(), area, juce::Justification::centred, false);
 }
 

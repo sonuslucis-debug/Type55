@@ -1,7 +1,7 @@
 # Type 55 — Visual Identity & Panel Layout Specification
 
 **Product:** Type 55 — two-channel analogue synthesizer (CS-15-inspired, non-Yamaha branding)
-**Status:** faceplate **LOCKED v1.2** (2026-12-10) — VOICE switch gained POLY; Extended overlay **APPROVED v1** (2026-12-09)
+**Status:** faceplate **LOCKED v1.3** (2026-12-10) — POLY switch position and preset step keys; Extended overlay **APPROVED v1** (2026-12-09)
 **Reference render:** `mockups/type55-panel.png` (2400 × 1920 PNG; chassis at 1.5× = 2280 × 1713)
 **Overlay render:** `mockups/type55-extended.png` (2400 × 1920 PNG, overlay open at 1.5×)
 **Reference source:** `mockups/panel.html` (CSS/SVG, Montserrat embedded locally)
@@ -365,7 +365,7 @@ Height 136 du; horizontal padding 30 du; fixed-width zones distributed with `spa
 | Zone | x | Width | Contents |
 |---|---|---|---|
 | Brand | 30 | 400 | Eyebrow, TYPE 55 wordmark, subtitle |
-| Program / browser | 452 | 190 | "PROGRAM" label, dark window `A01 / INIT PATCH`; becomes the preset browser |
+| Program / browser | 452 | 190 | "PROGRAM" label, dark window `A01 / INIT PATCH`; becomes the preset browser. Two 24 × 18 step keys (‹ ›) sit beneath it at x 520 / 550, y 92 |
 | Meters | 664 | 430 | Two 206 × 88 VU meters, 18 du gap, channel labels below |
 | Utility | 1117 | 64 | POWER lamp + label, `EXTENDED` key (62 × 17) |
 | Model plate | 1203 | 235 | TYPE 55, ANALOGUE SYNTHESIZER / MODEL 55, SERIAL No. 0055 / 50-60 Hz, STUDIO INSTRUMENT / 30 W |
@@ -551,6 +551,8 @@ The faceplate is **frozen at v1.2**. Revision history:
   faceplate itself was left unchanged.
 - **v1.2** (2026-12-10) - the VOICE switch gained a third position, POLY. No other face control
   moved or changed size.
+- **v1.3** (2026-12-10) - two 24 × 18 preset-step keys (‹ ›) sit beneath the program window at
+  x 520 and 550, y 92. Nothing else moved.
 From this point:
 
 - Existing control positions, sizes, labels and colours do not change.

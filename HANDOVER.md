@@ -57,6 +57,9 @@ Working tree clean and pushed at `db42bcb`.
 - EG BEND is a two-stage decay (fast initial drop, slower tail); 0 leaves the envelope untouched.
 - LFO SYNC locks the rate to host tempo; the RATE knob then selects divisions from 8 beats per
   cycle down to 1/16.
+- Sustain pedal (CC64) holds notes until the pedal is released.
+- Presets can be renamed and deleted from the browser; two ‹ › keys under the program window step
+  through the library (wrapping). MIDI program change is not implemented.
 - Not yet tested in Cubase on the MacBook. That is the next real-world check.
 - Deliberately deferred: separate outputs. MPE is dropped: the owner has no MPE hardware.
 - The faceplate is frozen at spec v1.0; the overlay typography was enlarged without moving

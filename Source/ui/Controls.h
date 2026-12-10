@@ -87,9 +87,12 @@ private:
 class MetalButton final : public juce::Button
 {
 public:
-    explicit MetalButton (const juce::String& buttonText);
+    explicit MetalButton (const juce::String& buttonText, float textHeight = 6.9f);
 
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+
+private:
+    float labelHeight = 6.9f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MetalButton)
 };

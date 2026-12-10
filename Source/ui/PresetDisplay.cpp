@@ -11,6 +11,8 @@ namespace
     constexpr int exportPresetItem = 1002;
     constexpr int importBankItem = 1003;
     constexpr int exportBankItem = 1004;
+    constexpr int renameItem = 1005;
+    constexpr int deleteItem = 1006;
 }
 
 PresetDisplay::PresetDisplay (Type55AudioProcessor& processorToUse)
@@ -97,6 +99,14 @@ void PresetDisplay::showMenu()
         }
 
     menu.addSeparator();
+
+    if (manager.isUserPreset (manager.getCurrentIndex()))
+    {
+        menu.addItem (renameItem, "Rename...");
+        menu.addItem (deleteItem, "Delete...");
+        menu.addSeparator();
+    }
+
     menu.addItem (saveItem, "Save As...");
     menu.addSeparator();
     menu.addItem (importPresetItem, "Import Preset...");
@@ -114,6 +124,18 @@ void PresetDisplay::showMenu()
                             if (result == saveItem)
                             {
                                 showSaveDialog();
+                                return;
+                            }
+
+                            if (result == renameItem)
+                            {
+                                showRenameDialog();
+                                return;
+                            }
+
+                            if (result == deleteItem)
+                            {
+                                showDeleteDialog();
                                 return;
                             }
 
@@ -162,6 +184,58 @@ void PresetDisplay::showSaveDialog()
                                  {
                                      processorRef.getPresetManager().saveUserPreset (
                                          window->getTextEditorContents ("name"));
+                                     repaint();
+                                 }
+
+                                 delete window;
+                             }),
+                             false);
+}
+
+void PresetDisplay::showRenameDialog()
+{
+    auto& manager = processorRef.getPresetManager();
+    const auto index = manager.getCurrentIndex();
+
+    auto* window = new juce::AlertWindow ("Rename Preset", "New name:",
+                                          juce::MessageBoxIconType::NoIcon);
+    window->addTextEditor ("name", manager.getCurrentName());
+    window->addButton ("Rename", 1, juce::KeyPress (juce::KeyPress::returnKey));
+    window->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+
+    window->enterModalState (true,
+                             juce::ModalCallbackFunction::create ([this, window, index] (int result)
+                             {
+                                 if (result == 1)
+                                 {
+                                     processorRef.getPresetManager().renameUserPreset (
+                                         index, window->getTextEditorContents ("name"));
+                                     repaint();
+                                 }
+
+                                 delete window;
+                             }),
+                             false);
+}
+
+void PresetDisplay::showDeleteDialog()
+{
+    auto& manager = processorRef.getPresetManager();
+    const auto index = manager.getCurrentIndex();
+    const auto name = manager.getCurrentName();
+
+    auto* window = new juce::AlertWindow ("Delete Preset",
+                                          "Delete \"" + name + "\"? This cannot be undone.",
+                                          juce::MessageBoxIconType::WarningIcon);
+    window->addButton ("Delete", 1);
+    window->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+
+    window->enterModalState (true,
+                             juce::ModalCallbackFunction::create ([this, window, index] (int result)
+                             {
+                                 if (result == 1)
+                                 {
+                                     processorRef.getPresetManager().deleteUserPreset (index);
                                      repaint();
                                  }
 
