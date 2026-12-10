@@ -233,6 +233,33 @@ int main()
 
     check (rmsOf (buffer) < 1.0e-4f, "note-on velocity 0 releases the voice");
 
+    // Oversampling stays stable and audible.
+    {
+        engine.reset();
+
+        type55::Params os;
+        os.quality = 2; // 4x
+        engine.setParams (os);
+
+        juce::MidiBuffer on;
+        on.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+        buffer.clear();
+        engine.process (buffer, on);
+
+        float osPeak = 0.0f;
+
+        for (int block = 0; block < 20; ++block)
+        {
+            buffer.clear();
+            engine.process (buffer, empty);
+
+            for (int i = 0; i < blockSize; ++i)
+                osPeak = juce::jmax (osPeak, std::abs (buffer.getSample (0, i)));
+        }
+
+        check (osPeak > 0.005f && osPeak < 1.5f, "4x oversampling stays audible and bounded");
+    }
+
     // Meters must see each VCA.
     engine.reset();
 

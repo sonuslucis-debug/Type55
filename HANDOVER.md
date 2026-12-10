@@ -42,9 +42,10 @@ Working tree clean and pushed at `db42bcb`.
 - Preset browser: the program window lists factory and user patches, with Save As and
   Import/Export Preset and Bank.
 - Mono and Duo both work; the face `VOICE` switch is live.
+- Oversampling 1x/2x/4x/8x (QUALITY group in the overlay). The engine renders at the higher
+  rate and decimates through a 4th-order low-pass; 1x bypasses the filter entirely.
 - Not yet tested in Cubase on the MacBook. That is the next real-world check.
-- Deliberately deferred: poly/unison, oversampling, MPE, microtuning, MIDI learn,
-  separate outputs.
+- Deliberately deferred: poly/unison, MPE, microtuning, MIDI learn, separate outputs.
 - The faceplate is frozen at spec v1.0; the overlay typography was enlarged without moving
   anything on the face.
 - Next step: oversampling (quality), MIDI learn, or the remaining Extended groups.

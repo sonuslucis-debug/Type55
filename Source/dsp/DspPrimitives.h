@@ -154,6 +154,41 @@ private:
 };
 
 //------------------------------------------------------------------------------------------
+// RBJ biquad, used for the decimation filter when oversampling.
+class Biquad
+{
+public:
+    void setLowPass (double sampleRate, float cutoffHz, float q) noexcept
+    {
+        const auto w0 = juce::MathConstants<double>::twoPi
+                          * juce::jlimit (20.0, sampleRate * 0.49, (double) cutoffHz) / sampleRate;
+        const auto cosw = std::cos (w0);
+        const auto alpha = std::sin (w0) / (2.0 * juce::jmax (0.1f, q));
+
+        const auto a0 = 1.0 + alpha;
+        b0 = (float) ((1.0 - cosw) * 0.5 / a0);
+        b1 = (float) ((1.0 - cosw) / a0);
+        b2 = b0;
+        a1 = (float) (-2.0 * cosw / a0);
+        a2 = (float) ((1.0 - alpha) / a0);
+    }
+
+    void reset() noexcept { z1 = z2 = 0.0f; }
+
+    float process (float x) noexcept
+    {
+        const auto y = b0 * x + z1;
+        z1 = b1 * x - a1 * y + z2;
+        z2 = b2 * x - a2 * y;
+        return y;
+    }
+
+private:
+    float b0 = 1.0f, b1 = 0.0f, b2 = 0.0f, a1 = 0.0f, a2 = 0.0f;
+    float z1 = 0.0f, z2 = 0.0f;
+};
+
+//------------------------------------------------------------------------------------------
 // Analogue-feeling ADSR: exponential attack with a slight overshoot, exponential decay
 // and release. The 5x range switch multiplies A/D/R.
 class Adsr

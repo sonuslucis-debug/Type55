@@ -171,6 +171,10 @@ ExtendedOverlay::ExtendedOverlay (Type55AudioProcessor& processorToUse)
                         new ParamChoice (state, "perf_velocityCurve", { "LIN", "SOFT", "HARD" }, 1.35f), 130);
 
         auto* quality = addGroup ("QUALITY", Palette::accentVca, "GLOBAL");
+        quality->addRow ("OVERSAMPLING",
+                         new ParamChoice (state, "global_quality",
+                                          { utf8 ("1\xc3\x97"), utf8 ("2\xc3\x97"),
+                                            utf8 ("4\xc3\x97"), utf8 ("8\xc3\x97") }, 1.35f), 130);
         quality->addRow ("MIDI CHANNEL",
                          new ParamStepper (state, "global_midiChannel", true), 104);
     }

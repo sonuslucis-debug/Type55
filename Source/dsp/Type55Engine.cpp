@@ -7,9 +7,18 @@ namespace type55
 
 void Engine::prepare (double newSampleRate, int maximumBlockSize, int numOutputChannels)
 {
-    sampleRate     = newSampleRate > 0.0 ? newSampleRate : 44100.0;
+    baseSampleRate = newSampleRate > 0.0 ? newSampleRate : 44100.0;
     blockSize      = juce::jmax (1, maximumBlockSize);
     outputChannels = juce::jmax (1, numOutputChannels);
+
+    oversampleFactor = 1;
+    sampleRate = baseSampleRate;
+
+    renderBuffer.setSize (2, blockSize * 8, false, true, true);
+
+    for (auto& channel : decimator)
+        for (auto& stage : channel)
+            stage.setLowPass (baseSampleRate, (float) (baseSampleRate * 0.45), 0.7071f);
 
     vco1.prepare (sampleRate);
     vco2.prepare (sampleRate);
@@ -20,6 +29,23 @@ void Engine::prepare (double newSampleRate, int maximumBlockSize, int numOutputC
     lfo.prepare (sampleRate);
 
     reset();
+}
+
+void Engine::updateInternalRate() noexcept
+{
+    sampleRate = baseSampleRate * (double) oversampleFactor;
+
+    vco1.prepare (sampleRate);
+    vco2.prepare (sampleRate);
+    vcf1.prepare (sampleRate);
+    vcf2.prepare (sampleRate);
+    eg1.prepare (sampleRate);
+    eg2.prepare (sampleRate);
+    lfo.prepare (sampleRate);
+
+    for (auto& channel : decimator)
+        for (auto& stage : channel)
+            stage.reset();
 }
 
 void Engine::reset()
@@ -60,14 +86,21 @@ void Engine::process (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) 
     if (numSamples <= 0 || numChannels <= 0)
         return;
 
-    meterSum1 = 0.0;
-    meterSum2 = 0.0;
-    meterSamples = 0;
+    const auto factor = 1 << juce::jlimit (0, 3, params.quality);
 
-    float* channels[2] = { buffer.getWritePointer (0), nullptr };
+    if (factor != oversampleFactor)
+    {
+        oversampleFactor = factor;
+        updateInternalRate();
+    }
 
-    if (numChannels > 1)
-        channels[1] = buffer.getWritePointer (1);
+    const auto total = numSamples * oversampleFactor;
+
+    if (renderBuffer.getNumSamples() < total)
+        renderBuffer.setSize (2, total, false, false, true);
+
+    auto* left  = renderBuffer.getWritePointer (0);
+    auto* right = renderBuffer.getWritePointer (1);
 
     if (note1 >= 0 || note2 >= 0)
         updateAssignments();
@@ -76,19 +109,60 @@ void Engine::process (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) 
 
     for (const auto metadata : midi)
     {
-        const auto eventPosition = juce::jlimit (0, numSamples, metadata.samplePosition);
+        const auto eventPosition = juce::jlimit (0, numSamples, metadata.samplePosition)
+                                     * oversampleFactor;
 
         if (eventPosition > position)
         {
-            render (channels, numChannels, position, eventPosition - position);
+            render (left, right, position, eventPosition - position);
             position = eventPosition;
         }
 
         handleMidi (metadata.getMessage());
     }
 
-    if (position < numSamples)
-        render (channels, numChannels, position, numSamples - position);
+    if (position < total)
+        render (left, right, position, total - position);
+
+    // Decimate to the host rate and write the output.
+    meterSum1 = 0.0;
+    meterSum2 = 0.0;
+    meterSamples = 0;
+
+    auto* out0 = buffer.getWritePointer (0);
+    auto* out1 = numChannels > 1 ? buffer.getWritePointer (1) : nullptr;
+
+    int outputIndex = 0;
+
+    for (int i = 0; i < total; ++i)
+    {
+        auto a = left[i];
+        auto b = right[i];
+
+        if (oversampleFactor > 1)
+        {
+            a = decimator[0][1].process (decimator[0][0].process (a));
+            b = decimator[1][1].process (decimator[1][0].process (b));
+        }
+
+        if ((i % oversampleFactor) != oversampleFactor - 1)
+            continue;
+
+        if (outputIndex >= numSamples)
+            break;
+
+        const auto mix = std::tanh ((a + b) * params.masterVolume * 0.5f);
+
+        out0[outputIndex] = mix;
+
+        if (out1 != nullptr)
+            out1[outputIndex] = mix;
+
+        meterSum1 += (double) a * a;
+        meterSum2 += (double) b * b;
+        ++meterSamples;
+        ++outputIndex;
+    }
 
     if (meterSamples > 0)
     {
@@ -117,7 +191,7 @@ void Engine::readScope (int tap, float* destination, int count) const noexcept
         destination[i] = scopeData[(size_t) tapIndex][(size_t) (start + i) & (size_t) (scopeSize - 1)];
 }
 
-void Engine::render (float* const* channels, int numChannels, int startSample, int numSamples) noexcept
+void Engine::render (float* channel1, float* channel2, int startSample, int numSamples) noexcept
 {
     eg1.set (params.eg1.attack, params.eg1.decay, params.eg1.sustain, params.eg1.release,
              params.eg1.range5x);
@@ -270,26 +344,20 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
         const auto vca1Signal = filtered1 * amp1;
         const auto vca2Signal = filtered2 * amp2;
 
-        const auto scopeIndex = scopePos & (scopeSize - 1);
-        scopeData[(size_t) ScopeTap::vco1][scopeIndex] = osc1;
-        scopeData[(size_t) ScopeTap::vco2][scopeIndex] = osc2;
-        scopeData[(size_t) ScopeTap::vcf1][scopeIndex] = filtered1;
-        scopeData[(size_t) ScopeTap::vcf2][scopeIndex] = filtered2;
-        scopeData[(size_t) ScopeTap::vca1][scopeIndex] = vca1Signal;
-        scopeData[(size_t) ScopeTap::vca2][scopeIndex] = vca2Signal;
-        ++scopePos;
+        if ((scopeCounter++ % oversampleFactor) == 0)
+        {
+            const auto scopeIndex = scopePos & (scopeSize - 1);
+            scopeData[(size_t) ScopeTap::vco1][scopeIndex] = osc1;
+            scopeData[(size_t) ScopeTap::vco2][scopeIndex] = osc2;
+            scopeData[(size_t) ScopeTap::vcf1][scopeIndex] = filtered1;
+            scopeData[(size_t) ScopeTap::vcf2][scopeIndex] = filtered2;
+            scopeData[(size_t) ScopeTap::vca1][scopeIndex] = vca1Signal;
+            scopeData[(size_t) ScopeTap::vca2][scopeIndex] = vca2Signal;
+            ++scopePos;
+        }
 
-        const auto mixOut = (vca1Signal + vca2Signal) * params.masterVolume * 0.5f;
-
-        meterSum1 += (double) vca1Signal * vca1Signal;
-        meterSum2 += (double) vca2Signal * vca2Signal;
-        ++meterSamples;
-
-        // Output stage: unity slope at low level, tames resonant peaks instead of clipping.
-        const auto output = std::tanh (mixOut);
-
-        for (int channel = 0; channel < numChannels; ++channel)
-            channels[channel][startSample + i] = output;
+        channel1[startSample + i] = vca1Signal;
+        channel2[startSample + i] = vca2Signal;
     }
 }
 

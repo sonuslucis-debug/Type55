@@ -151,7 +151,8 @@ public:
     void readScope (int tap, float* destination, int count) const noexcept;
 
 private:
-    void render (float* const* channels, int numChannels, int startSample, int numSamples) noexcept;
+    void render (float* channel1, float* channel2, int startSample, int numSamples) noexcept;
+    void updateInternalRate() noexcept;
     void handleMidi (const juce::MidiMessage& message) noexcept;
 
     void noteOn (int note, float velocity) noexcept;
@@ -203,6 +204,13 @@ private:
     std::array<std::array<float, scopeSize>, (size_t) ScopeTap::count> scopeData {};
     std::atomic<int> scopeWritePos { 0 };
     int scopePos = 0;
+    int scopeCounter = 0;
+
+    // Oversampling: render at factor x base rate, then decimate.
+    double baseSampleRate = 44100.0;
+    int oversampleFactor = 1;
+    juce::AudioBuffer<float> renderBuffer;
+    dsp::Biquad decimator[2][2];
 
     double sampleRate = 44100.0;
     int    blockSize = 512;
