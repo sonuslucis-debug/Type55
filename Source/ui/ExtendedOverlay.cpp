@@ -289,9 +289,9 @@ void ExtendedOverlay::resized()
     const auto columnWidth = (body.getWidth() - 2.0f * groupGap) / 3.0f;
 
     const std::vector<std::vector<OverlayGroup*>> columns {
-        { groups[0], groups[1], groups[2] },
+        { groups[0], groups[1] },
         { groups[3], groups[4] },
-        { groups[5], groups[6] }
+        { groups[5], groups[6], groups[2] }
     };
 
     for (size_t column = 0; column < columns.size(); ++column)
@@ -303,7 +303,8 @@ void ExtendedOverlay::resized()
 
         totalHeight -= groupGap;
 
-        auto y = body.getCentreY() - totalHeight * 0.5f;
+        // Never let a column ride up over the tab strip, even if it is over-full.
+        auto y = juce::jmax (body.getY(), body.getCentreY() - totalHeight * 0.5f);
 
         for (auto* group : columns[column])
         {
