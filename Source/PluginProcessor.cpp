@@ -23,7 +23,8 @@ Type55AudioProcessor::Type55AudioProcessor()
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "PARAMETERS", createParameterLayout()),
       presetManager (apvts),
-      midiLearnManager (apvts)
+      midiLearnManager (apvts),
+      tuningManager (apvts)
 {
     cacheParameterPointers();
 }
@@ -167,6 +168,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout Type55AudioProcessor::create
     addFloat  ("osc_crossMod", "Cross Modulation", unitRange(), 0.0f);
     addFloat  ("osc_subLevel", "Sub Oscillator", unitRange(), 0.0f);
     addFloat  ("vcf_filterFm", "Filter FM", unitRange(), 0.0f);
+    addChoice ("global_tuningMode", "Tuning", { "EQUAL", "JUST", "SCALA" }, 0);
+    addChoice ("global_tuningRoot", "Tuning Root",
+               { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }, 0);
 
     return layout;
 }
@@ -284,6 +288,10 @@ type55::Params Type55AudioProcessor::buildParams() const
     p.crossMod        = value ("osc_crossMod");
     p.subLevel        = value ("osc_subLevel");
     p.filterFm        = value ("vcf_filterFm");
+    p.tuningMode      = (int) value ("global_tuningMode");
+    p.tuningRoot      = (int) value ("global_tuningRoot");
+
+    tuningManager.fill (p);
 
     return p;
 }
@@ -371,6 +379,7 @@ void Type55AudioProcessor::setStateInformation (const void* data, int sizeInByte
         {
             apvts.replaceState (juce::ValueTree::fromXml (*state));
             midiLearnManager.restoreFromState();
+            tuningManager.restoreFromState();
             presetManager.refresh();
         }
 }

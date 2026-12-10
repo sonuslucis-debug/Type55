@@ -233,6 +233,34 @@ int main()
 
     check (rmsOf (buffer) < 1.0e-4f, "note-on velocity 0 releases the voice");
 
+    // Tuning systems.
+    {
+        type55::Params tuning;
+        engine.setParams (tuning);
+
+        check (std::abs (engine.frequencyForNote (64) - 329.63) < 0.5,
+               "equal tuning frequency");
+
+        tuning.tuningMode = 1;
+        tuning.tuningRoot = 0;
+        engine.setParams (tuning);
+
+        check (std::abs (engine.frequencyForNote (64) - 327.03) < 1.0,
+               "just intonation frequency");
+
+        tuning.tuningMode = 2;
+        tuning.scalaCount = 12;
+
+        for (int i = 0; i < 12; ++i)
+            tuning.scalaCents[(size_t) i] = 100.0f * (float) (i + 1);
+
+        tuning.scalaCents[3] = 300.0f; // fourth degree pulled to a neutral third
+        engine.setParams (tuning);
+
+        check (std::abs (engine.frequencyForNote (64) - 311.13) < 1.0,
+               "scala tuning frequency");
+    }
+
     // Oversampling stays stable and audible.
     {
         engine.reset();

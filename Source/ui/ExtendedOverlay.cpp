@@ -7,7 +7,7 @@
 namespace
 {
     constexpr float dialogWidth = 1040.0f;
-    constexpr float dialogHeight = 650.0f;
+    constexpr float dialogHeight = 720.0f;
     constexpr float frame = 26.0f;
     constexpr float titleHeight = 54.0f;
     constexpr float tabHeight = 34.0f;
@@ -146,6 +146,17 @@ ExtendedOverlay::ExtendedOverlay (Type55AudioProcessor& processorToUse)
                              new ParamSliderH (state, "perf_aftertouchToLfo", midiLearn), 86);
         performance->addRow ("DRIFT", new ParamSliderH (state, "global_drift", midiLearn), 86);
         performance->addRow ("VARIANCE", new ParamSliderH (state, "global_variance", midiLearn), 86);
+
+        auto* tuning = addGroup ("MICROTUNING", Palette::accentLfo, "TUNING");
+        tuning->addRow ("SYSTEM",
+                        new ParamChoice (state, "global_tuningMode",
+                                         { "EQUAL", "JUST", "SCALA" }, midiLearn, 1.35f), 130);
+        tuning->addRow ("ROOT",
+                        new ParamStepper (state, "global_tuningRoot", midiLearn, false, true), 90);
+
+        auto* scalaKey = new MetalButton ("LOAD SCALA");
+        scalaKey->onClick = [this] { chooseScala(); };
+        tuning->addRow ("SCALA FILE", scalaKey, 130);
     }
 
     // Column 2
@@ -217,8 +228,34 @@ void ExtendedOverlay::close()
     setVisible (false);
 }
 
-bool ExtendedOverlay::keyPressed (const juce::KeyPress& key)
+void ExtendedOverlay::chooseScala()
 {
+    scalaChooser = std::make_unique<juce::FileChooser> (
+        "Load Scala scale",
+        juce::File::getSpecialLocation (juce::File::userDocumentsDirectory),
+        "*.scl");
+
+    scalaChooser->launchAsync (juce::FileBrowserComponent::openMode
+                                  | juce::FileBrowserComponent::canSelectFiles,
+                              [this] (const juce::FileChooser& fc)
+                              {
+                                  const auto file = fc.getResult();
+
+                                  if (file == juce::File())
+                                      return;
+
+                                  if (processorRef.getTuningManager().loadScalaFile (file))
+                                  {
+                                      if (auto* parameter = processorRef.getAPVTS()
+                                                                .getParameter ("global_tuningMode"))
+                                          parameter->setValueNotifyingHost (1.0f);
+
+                                      repaint();
+                                  }
+                              });
+}
+
+bool ExtendedOverlay::keyPressed (const juce::KeyPress& key){
     if (key == juce::KeyPress::escapeKey)
     {
         close();
@@ -251,9 +288,9 @@ void ExtendedOverlay::resized()
     const auto columnWidth = (body.getWidth() - 2.0f * groupGap) / 3.0f;
 
     const std::vector<std::vector<OverlayGroup*>> columns {
-        { groups[0], groups[1] },
-        { groups[2], groups[3] },
-        { groups[4], groups[5] }
+        { groups[0], groups[1], groups[2] },
+        { groups[3], groups[4] },
+        { groups[5], groups[6] }
     };
 
     for (size_t column = 0; column < columns.size(); ++column)

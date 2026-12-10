@@ -123,7 +123,8 @@ class ParamStepper final : public juce::Component
 {
 public:
     ParamStepper (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID,
-                  MidiLearnManager& midiLearnToUse, bool showOmniWhenZero = false);
+                  MidiLearnManager& midiLearnToUse, bool showOmniWhenZero = false,
+                  bool showNoteNames = false);
 
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
@@ -137,6 +138,7 @@ private:
     juce::String parameterID;
     float value = 0.0f;
     bool omniAtZero = false;
+    bool noteNames = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamStepper)
 };

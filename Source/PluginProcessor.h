@@ -5,6 +5,7 @@
 #include "dsp/Type55Engine.h"
 #include "midi/MidiLearnManager.h"
 #include "presets/PresetManager.h"
+#include "tuning/TuningManager.h"
 
 #include <atomic>
 #include <unordered_map>
@@ -45,6 +46,8 @@ public:
 
     MidiLearnManager& getMidiLearnManager() noexcept { return midiLearnManager; }
 
+    TuningManager& getTuningManager() noexcept { return tuningManager; }
+
     juce::MidiKeyboardState& getKeyboardState() noexcept { return keyboardState; }
 
     void setPitchWheel (float value) noexcept { pitchWheel.store (juce::jlimit (-1.0f, 1.0f, value)); }
@@ -73,6 +76,8 @@ private:
     PresetManager presetManager;
 
     MidiLearnManager midiLearnManager;
+
+    TuningManager tuningManager;
 
     std::unordered_map<juce::String, std::atomic<float>*> paramPointers;
 

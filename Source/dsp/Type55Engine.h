@@ -43,6 +43,12 @@ struct Params
     float subLevel         = 0.0f;
     float filterFm         = 0.0f;
 
+    // Tuning
+    int tuningMode = 0;            // 0 equal, 1 just, 2 Scala
+    int tuningRoot = 0;            // pitch class of the root
+    std::array<float, 64> scalaCents {};
+    int scalaCount = 0;
+
     struct VcoSettings
     {
         int   wave      = 1;       // 0 tri, 1 saw, 2 pulse
@@ -149,6 +155,9 @@ public:
 
     // Copies the most recent samples from a scope tap. Safe to call from the UI thread.
     void readScope (int tap, float* destination, int count) const noexcept;
+
+    // Frequency of a MIDI note under the active tuning system.
+    double frequencyForNote (int midiNote) const noexcept;
 
 private:
     void render (float* channel1, float* channel2, int startSample, int numSamples) noexcept;

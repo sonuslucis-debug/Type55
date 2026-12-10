@@ -60,11 +60,14 @@ public:
 private:
     juce::Rectangle<float> dialogBounds() const;
     juce::Rectangle<float> faceBounds() const;
+    void chooseScala();
 
     Type55AudioProcessor& processorRef;
 
     MetalButton closeKey { juce::String::fromUTF8 ("\xc3\x97") };
     MetalButton footerClose { "CLOSE" };
+
+    std::unique_ptr<juce::FileChooser> scalaChooser;
 
     juce::OwnedArray<OverlayGroup> groups;
 

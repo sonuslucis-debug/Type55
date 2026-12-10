@@ -475,6 +475,56 @@ int Engine::selectNote() const noexcept
     }
 }
 
+double Engine::frequencyForNote (int midiNote) const noexcept
+{
+    if (params.tuningMode == 0)
+        return 440.0 * std::exp2 ((midiNote - 69) / 12.0);
+
+    const auto rootNote = 60 + juce::jlimit (0, 11, params.tuningRoot);
+    const auto rootFreq = 440.0 * std::exp2 ((rootNote - 69) / 12.0);
+
+    const auto scaleSize = params.tuningMode == 2 && params.scalaCount > 0
+                               ? params.scalaCount : 12;
+
+    int steps = midiNote - rootNote;
+    int octave = steps / scaleSize;
+    int degree = steps % scaleSize;
+
+    if (degree < 0)
+    {
+        degree += scaleSize;
+        --octave;
+    }
+
+    double cents = 0.0;
+
+    if (params.tuningMode == 1)
+    {
+        static const double just[12] =
+        {
+            0.0, 111.73, 203.91, 315.64, 386.31, 498.04,
+            590.22, 701.96, 813.69, 884.36, 1017.60, 1088.27
+        };
+
+        cents = just[juce::jlimit (0, 11, degree)];
+    }
+    else if (params.scalaCount > 0)
+    {
+        const auto period = (double) params.scalaCents[(size_t) (params.scalaCount - 1)];
+
+        // Scala lists the degrees above the 1/1; degree 0 is the root itself.
+        cents = degree == 0 ? 0.0
+                            : (double) params.scalaCents[(size_t) (degree - 1)];
+
+        cents += (double) octave * (period > 0.0 ? period : 1200.0);
+        return rootFreq * std::exp2 (cents / 1200.0);
+    }
+
+    cents += (double) octave * 1200.0;
+
+    return rootFreq * std::exp2 (cents / 1200.0);
+}
+
 void Engine::updateAssignments() noexcept
 {
     const auto shift = params.octaveShift * 12 + params.transpose;
@@ -515,14 +565,14 @@ void Engine::updateAssignments() noexcept
     {
         const auto played = first + shift;
         playedNote1 = (float) played;
-        targetFreq1 = 440.0 * std::exp2 ((played - 69.0) / 12.0);
+        targetFreq1 = frequencyForNote (played);
     }
 
     if (second >= 0)
     {
         const auto played = second + shift;
         playedNote2 = (float) played;
-        targetFreq2 = 440.0 * std::exp2 ((played - 69.0) / 12.0);
+        targetFreq2 = frequencyForNote (played);
     }
 }
 

@@ -50,6 +50,7 @@ target_sources(Type55 PRIVATE
     Source/ui/Type55LookAndFeel.cpp
     Source/presets/PresetManager.cpp
     Source/midi/MidiLearnManager.cpp
+    Source/tuning/TuningManager.cpp
 )
 
 target_compile_definitions(Type55 PRIVATE

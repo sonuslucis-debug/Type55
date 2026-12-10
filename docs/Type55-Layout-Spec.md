@@ -433,7 +433,7 @@ panel.
 
 | Item | Value |
 |---|---|
-| Shell | **1040 × 650 du**, centred over the face at the current scale |
+| Shell | **1040 × 720 du**, centred over the face at the current scale |
 | Scrim | Full-face `rgba(0,0,0,.58)`, click to dismiss |
 | Frame | 26 du gunmetal border, brushed aluminium inner face, radius 7, four 7 du corner screws |
 | Title band | 54 du: small "TYPE 55", rule, "EXTENDED", 32 × 28 close key |
@@ -464,10 +464,10 @@ columns therefore share one bottom edge regardless of how many rows each group h
 Every column carries a right-aligned state word in its group header (`MONO`, `LIVE`, `EQUAL`,
 `VCO`, `MIXER`, `C2–B4`, `GLOBAL`, `OFF`, `VINTAGE`). These are display states, not controls.
 
-In the current build the EXTENDED tab implements six groups: VOICE (note priority, bend range),
-PERFORMANCE, OSC / FILTER, ROUTING, KEYBED and QUALITY. Voice mode, poly/unison, microtuning,
-MPE, oversampling and the signal-path panel are reserved until their DSP exists; they are left
-out rather than shown as controls that do nothing.
+In the current build the EXTENDED tab implements seven groups: VOICE (note priority, bend range),
+PERFORMANCE, MICROTUNING (equal, just, Scala), OSC / FILTER, ROUTING, KEYBED and QUALITY.
+Poly/unison, MPE and the signal-path panel are reserved until their DSP exists; they are left out
+rather than shown as controls that do nothing.
 
 ### Dialog component sizes
 

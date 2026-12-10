@@ -47,8 +47,10 @@ Working tree clean and pushed at `db42bcb`.
 - MIDI Learn: right-click any control, choose MIDI Learn, then move a controller. Mappings are
   stored in the plugin state (not in presets) and survive patch changes and sessions. Right-click
   again to clear a mapping.
+- Microtuning: EQUAL, JUST or a Scala .scl file, with a selectable root. The active scale is kept
+  in the plugin state. Loading a .scl switches the system to SCALA automatically.
 - Not yet tested in Cubase on the MacBook. That is the next real-world check.
-- Deliberately deferred: poly/unison, MPE, microtuning, separate outputs.
+- Deliberately deferred: poly/unison, MPE, separate outputs.
 - The faceplate is frozen at spec v1.0; the overlay typography was enlarged without moving
   anything on the face.
 - Next step: oversampling (quality), MIDI learn, or the remaining Extended groups.

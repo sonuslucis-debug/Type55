@@ -337,7 +337,8 @@ void ParamSliderH::mouseUp (const juce::MouseEvent&)
 }
 
 ParamStepper::ParamStepper (juce::AudioProcessorValueTreeState& state, const juce::String& parameterIDToUse,
-                            MidiLearnManager& midiLearnToUse, bool showOmniWhenZero)
+                            MidiLearnManager& midiLearnToUse, bool showOmniWhenZero,
+                            bool showNoteNames)
     : parameter (parameterFor (state, parameterIDToUse)),
       attachment (*parameter,
                   [this] (float newValue)
@@ -347,7 +348,8 @@ ParamStepper::ParamStepper (juce::AudioProcessorValueTreeState& state, const juc
                   }),
       midiLearn (midiLearnToUse),
       parameterID (parameterIDToUse),
-      omniAtZero (showOmniWhenZero)
+      omniAtZero (showOmniWhenZero),
+      noteNames (showNoteNames)
 {
     attachment.sendInitialUpdate();
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
@@ -373,7 +375,12 @@ void ParamStepper::paint (juce::Graphics& g)
 
     juce::String text;
 
-    if (omniAtZero && value < 0.5f)
+    static const char* noteNamesArray[] = { "C", "C#", "D", "D#", "E", "F",
+                                             "F#", "G", "G#", "A", "A#", "B" };
+
+    if (noteNames)
+        text = noteNamesArray[juce::jlimit (0, 11, juce::roundToInt (value))];
+    else if (omniAtZero && value < 0.5f)
         text = "OMNI";
     else if (parameter != nullptr)
         text = parameter->getText (parameter->convertTo0to1 (value), 8);
