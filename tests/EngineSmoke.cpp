@@ -233,9 +233,61 @@ int main()
 
     check (rmsOf (buffer) < 1.0e-4f, "note-on velocity 0 releases the voice");
 
-    // Tuning systems.
+    // EG bend shapes the decay: faster initial drop, slower tail.
     {
-        type55::Params tuning;
+        auto decayRms = [&] (float bend, int blocks)
+        {
+            engine.reset();
+
+            type55::Params p;
+            p.eg1.attack = 0.001f;
+            p.eg1.decay = 0.4f;
+            p.eg1.sustain = 0.0f;
+            p.eg1.bend = bend;
+            engine.setParams (p);
+
+            juce::MidiBuffer on;
+            on.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+            buffer.clear();
+            engine.process (buffer, on);
+
+            for (int block = 0; block < blocks; ++block)
+            {
+                buffer.clear();
+                engine.process (buffer, empty);
+            }
+
+            return rmsOf (buffer);
+        };
+
+        // At ~100 ms the bent curve has dropped further; at ~400 ms it is still decaying.
+        check (decayRms (0.9f, 10) < decayRms (0.0f, 10) * 0.9f,
+               "EG bend drops faster at the start of decay");
+        check (decayRms (0.9f, 113) > decayRms (0.0f, 113) * 1.05f,
+               "EG bend leaves a slower tail");
+    }
+
+    // LFO tempo sync.
+    {
+        type55::Params sync;
+        sync.lfo.sync = true;
+        sync.bpm = 120.0f;
+        sync.lfoRateNorm = 0.5f;
+        engine.setParams (sync);
+
+        check (std::abs (engine.getEffectiveLfoRate() - 4.0f) < 0.01f,
+               "LFO sync follows host tempo");
+
+        sync.lfo.sync = false;
+        sync.lfo.rate = 7.0f;
+        engine.setParams (sync);
+
+        check (std::abs (engine.getEffectiveLfoRate() - 7.0f) < 0.01f,
+               "LFO free rate is unchanged");
+    }
+
+    // Tuning systems.
+    {        type55::Params tuning;
         engine.setParams (tuning);
 
         check (std::abs (engine.frequencyForNote (64) - 329.63) < 0.5,

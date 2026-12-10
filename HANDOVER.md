@@ -54,6 +54,9 @@ Working tree clean and pushed at `db42bcb`.
 - Vintage mode (default on): the engine snapshot neutralises every extended feature, the three
   extended face controls dim to 45 % and the overlay's extended groups are disabled. Toggle in the
   overlay footer. Poly and oversampling remain available.
+- EG BEND is a two-stage decay (fast initial drop, slower tail); 0 leaves the envelope untouched.
+- LFO SYNC locks the rate to host tempo; the RATE knob then selects divisions from 8 beats per
+  cycle down to 1/16.
 - Not yet tested in Cubase on the MacBook. That is the next real-world check.
 - Deliberately deferred: separate outputs. MPE is dropped: the owner has no MPE hardware.
 - The faceplate is frozen at spec v1.0; the overlay typography was enlarged without moving

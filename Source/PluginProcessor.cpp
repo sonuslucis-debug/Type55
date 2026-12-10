@@ -294,6 +294,14 @@ type55::Params Type55AudioProcessor::buildParams() const
     p.tuningMode      = (int) value ("global_tuningMode");
     p.tuningRoot      = (int) value ("global_tuningRoot");
 
+    if (auto* head = getPlayHead())
+        if (auto position = head->getPosition())
+            if (auto hostBpm = position->getBpm())
+                p.bpm = (float) *hostBpm;
+
+    if (auto* rateParameter = apvts.getParameter ("lfo_rate"))
+        p.lfoRateNorm = rateParameter->getValue();
+
     tuningManager.fill (p);
 
     // Vintage path: the original circuit only. Extended modulation, routing and tuning are
@@ -317,6 +325,9 @@ type55::Params Type55AudioProcessor::buildParams() const
         p.vcf2.keyTrack   = 0.0f;
         p.mix.noiseToVcf2 = 0.0f;
         p.tuningMode      = 0;
+        p.lfo.sync        = false;
+        p.eg1.bend        = 0.0f;
+        p.eg2.bend        = 0.0f;
     }
 
     return p;

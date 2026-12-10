@@ -206,14 +206,21 @@ public:
         value = 0.0f;
     }
 
-    void set (float attackSec, float decaySec, float sustainLevel, float releaseSec, bool range5x) noexcept
+    void set (float attackSec, float decaySec, float sustainLevel, float releaseSec,
+              bool range5x, float bendAmount = 0.0f) noexcept
     {
         const auto mult = range5x ? 5.0f : 1.0f;
+        const auto bent = juce::jlimit (0.0f, 1.0f, bendAmount);
 
         attackCoef   = coefficient (attackSec  * mult);
         decayCoef    = coefficient (decaySec   * mult);
         releaseCoef  = coefficient (releaseSec * mult);
         sustainValue = juce::jlimit (0.0f, 1.0f, sustainLevel);
+
+        // Bend turns the decay into a fast-then-slow two-stage curve.
+        decayFastCoef = coefficient (decaySec * mult * (1.0f - 0.6f * bent));
+        decaySlowCoef = coefficient (decaySec * mult * (1.0f + 2.5f * bent));
+        bend = bent;
     }
 
     void noteOn() noexcept
@@ -249,13 +256,20 @@ public:
                 break;
 
             case decay:
-                value += (sustainValue - value) * decayCoef;
+            {
+                const auto threshold = sustainValue + (1.0f - sustainValue) * 0.35f;
+                const auto coefficientToUse = (bend > 0.0f && value > threshold)
+                                                  ? decayFastCoef : decaySlowCoef;
+
+                value += (sustainValue - value) * coefficientToUse;
+
                 if (std::abs (value - sustainValue) < 0.0005f)
                 {
                     value = sustainValue;
                     stage = sustain; // holds until note off
                 }
                 break;
+            }
 
             case sustain:
                 value = sustainValue;
@@ -290,6 +304,8 @@ private:
     Stage stage = idle;
     float value = 0.0f;
     float attackCoef = 0.01f, decayCoef = 0.01f, releaseCoef = 0.01f;
+    float decayFastCoef = 0.01f, decaySlowCoef = 0.01f;
+    float bend = 0.0f;
     float sustainValue = 0.7f;
     double sampleRate = 44100.0;
 };

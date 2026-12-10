@@ -395,9 +395,9 @@ void Engine::readScope (int tap, float* destination, int count) const noexcept
 void Engine::render (float* channel1, float* channel2, int startSample, int numSamples) noexcept
 {
     eg1.set (params.eg1.attack, params.eg1.decay, params.eg1.sustain, params.eg1.release,
-             params.eg1.range5x);
+             params.eg1.range5x, params.eg1.bend);
     eg2.set (params.eg2.attack, params.eg2.decay, params.eg2.sustain, params.eg2.release,
-             params.eg2.range5x);
+             params.eg2.range5x, params.eg2.bend);
 
     const auto masterTuneRatio = (float) std::exp2 (params.masterTuneCents / 1200.0f);
     const auto bend = juce::jlimit (-1.0f, 1.0f, params.pitchWheel + midiPitchBend);
@@ -415,6 +415,8 @@ void Engine::render (float* channel1, float* channel2, int startSample, int numS
                            masterTuneRatio, modDepth, glideCoefLocal);
         return;
     }
+
+    const auto lfoRate = effectiveLfoRate();
 
     const auto driftRate1 = juce::MathConstants<double>::twoPi * 0.07 / sampleRate;
     const auto driftRate2 = juce::MathConstants<double>::twoPi * 0.11 / sampleRate;
@@ -435,7 +437,7 @@ void Engine::render (float* channel1, float* channel2, int startSample, int numS
         currentFreq1 += (targetFreq1 - currentFreq1) * glideCoefLocal;
         currentFreq2 += (targetFreq2 - currentFreq2) * glideCoefLocal;
 
-        const auto lfoValue = lfo.process (params.lfo.wave, params.lfo.rate);
+        const auto lfoValue = lfo.process (params.lfo.wave, lfoRate);
         const auto env1 = eg1.process();
         const auto env2 = eg2.process();
 
@@ -627,19 +629,20 @@ void Engine::renderPolySegment (float* channel1, float* channel2, int startSampl
                                 float modDepth, float glideCoefLocal) noexcept
 {
     const auto count = juce::jlimit (1, maxPolyVoices, params.polyVoiceCount);
+    const auto lfoRate = effectiveLfoRate();
 
     for (int i = 0; i < count; ++i)
     {
         auto& voice = polyVoices[(size_t) i];
         voice.eg1.set (params.eg1.attack, params.eg1.decay, params.eg1.sustain,
-                       params.eg1.release, params.eg1.range5x);
+                       params.eg1.release, params.eg1.range5x, params.eg1.bend);
         voice.eg2.set (params.eg2.attack, params.eg2.decay, params.eg2.sustain,
-                       params.eg2.release, params.eg2.range5x);
+                       params.eg2.release, params.eg2.range5x, params.eg2.bend);
     }
 
     for (int sample = 0; sample < numSamples; ++sample)
     {
-        const auto lfoValue = lfo.process (params.lfo.wave, params.lfo.rate);
+        const auto lfoValue = lfo.process (params.lfo.wave, lfoRate);
 
         PolyVoice::Outputs sum;
 
@@ -856,6 +859,22 @@ double Engine::frequencyForNote (int midiNote) const noexcept
     cents += (double) octave * 1200.0;
 
     return rootFreq * std::exp2 (cents / 1200.0);
+}
+
+float Engine::effectiveLfoRate() const noexcept
+{
+    if (! params.lfo.sync)
+        return params.lfo.rate;
+
+    // Musical divisions, slow to fast, in beats per LFO cycle.
+    static const float beatsPerCycle[] = { 8.0f, 4.0f, 2.0f, 1.0f,
+                                           0.5f, 0.25f, 0.125f, 0.0625f };
+
+    const auto index = juce::jlimit (0, 7,
+                                     (int) (juce::jlimit (0.0f, 1.0f, params.lfoRateNorm) * 8.0f));
+    const auto bpm = params.bpm > 1.0f ? params.bpm : 120.0f;
+
+    return (bpm / 60.0f) / beatsPerCycle[index];
 }
 
 void Engine::updateAssignments() noexcept

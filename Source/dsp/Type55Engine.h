@@ -127,6 +127,10 @@ struct Params
     };
 
     LfoSettings lfo;
+
+    // Host tempo and the rate knob position, for LFO tempo sync.
+    float bpm = 120.0f;
+    float lfoRateNorm = 0.5f;
 };
 
 class Engine
@@ -199,6 +203,9 @@ public:
     // Frequency of a MIDI note under the active tuning system.
     double frequencyForNote (int midiNote) const noexcept;
 
+    // LFO rate in Hz, honouring tempo sync.
+    float getEffectiveLfoRate() const noexcept { return effectiveLfoRate(); }
+
 private:
     void render (float* channel1, float* channel2, int startSample, int numSamples) noexcept;
     void updateInternalRate() noexcept;
@@ -210,6 +217,7 @@ private:
 
     int  selectNote() const noexcept;
     void updateAssignments() noexcept;
+    float effectiveLfoRate() const noexcept;
 
     void polyNoteOn (int note, float velocity) noexcept;
     void polyNoteOff (int note) noexcept;
