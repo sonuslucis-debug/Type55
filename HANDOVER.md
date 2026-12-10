@@ -41,12 +41,13 @@ Working tree clean and pushed at `db42bcb`.
   were never allocated for this repo. Build on the MacBook with `./build.sh`.
 - Preset browser: the program window lists factory and user patches, with Save As and
   Import/Export Preset and Bank.
+- Mono and Duo both work; the face `VOICE` switch is live.
 - Not yet tested in Cubase on the MacBook. That is the next real-world check.
-- Deliberately deferred: Duo/poly/unison (the face `VOICE` switch is still inert), oversampling,
-  MPE, microtuning, preset browser/program window, MIDI learn, separate outputs.
+- Deliberately deferred: poly/unison, oversampling, MPE, microtuning, MIDI learn,
+  separate outputs.
 - The faceplate is frozen at spec v1.0; the overlay typography was enlarged without moving
   anything on the face.
-- Next step: the program window as a preset browser, or Duo voice allocation.
+- Next step: oversampling (quality), MIDI learn, or the remaining Extended groups.
 
 ---
 
@@ -403,6 +404,11 @@ VCO2 ─────────────────────────
 
 - **Mono (authentic default):** both channels play the same note. Note stack with Last/Low/High priority; legato and retrigger options; portamento.
 - **Duo (authentic via external CV):** channel 1 and channel 2 can play different notes. If one note is held, both channels play it (or channel 2 can be detuned). If more than two, use priority.
+
+Implemented in `Engine::updateAssignments`: Duo gives channel 1 one note and channel 2 another. With
+`LAST` priority the oldest held note stays on channel 1 and the newest goes to channel 2; `LOW` and
+`HIGH` sort by pitch. A single note plays on both channels. Each channel has its own glide,
+auto-bend and key tracking; EG 1 follows channel 1's gate and EG 2 follows channel 2's.
 - **Poly (Extended, later):** N independent two-channel voices. This multiplies CPU; keep it optional and default to 2 voices maximum initially.
 
 ### 6.4 Parameter/state model

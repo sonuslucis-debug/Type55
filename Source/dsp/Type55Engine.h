@@ -159,7 +159,7 @@ private:
     void allNotesOff() noexcept;
 
     int  selectNote() const noexcept;
-    void updateTargetPitch() noexcept;
+    void updateAssignments() noexcept;
 
     Params params;
 
@@ -172,14 +172,14 @@ private:
     // Note stack
     std::vector<int> heldOrder;
     bool  held[128] {};
-    bool  gate = false;
-    int   currentNote = -1;
-    float pitchNote = 60.0f;
+    bool  gate1 = false, gate2 = false;
+    int   note1 = -1, note2 = -1;
+    float playedNote1 = 60.0f, playedNote2 = 60.0f;
     float velocity = 1.0f;
 
-    // Pitch
-    double currentFreq = 440.0;
-    double targetFreq = 440.0;
+    // Pitch, one per channel (Duo mode gives each channel its own note)
+    double currentFreq1 = 440.0, currentFreq2 = 440.0;
+    double targetFreq1 = 440.0, targetFreq2 = 440.0;
     double glideCoef = 1.0;
     float  autoBendValue = 0.0f;
     float  autoBendCoef = 0.0f;

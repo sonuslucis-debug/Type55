@@ -254,6 +254,61 @@ int main()
     check (engine.getMeterLevel (0) > 0.001f, "meter 1 sees VCA 1");
     check (engine.getMeterLevel (1) > 0.001f, "meter 2 sees VCA 2");
 
+    // Duo: the two channels take different notes.
+    {
+        engine.reset();
+
+        type55::Params duo;
+        duo.voiceMode = 1;
+        engine.setParams (duo);
+
+        juce::MidiBuffer duoNotes;
+        duoNotes.addEvent (juce::MidiMessage::noteOn (1, 48, (juce::uint8) 100), 0);
+        duoNotes.addEvent (juce::MidiMessage::noteOn (1, 72, (juce::uint8) 100), 0);
+
+        buffer.clear();
+        engine.process (buffer, duoNotes);
+
+        for (int block = 0; block < 30; ++block)
+        {
+            buffer.clear();
+            engine.process (buffer, empty);
+        }
+
+        auto crossingsForTap = [&] (type55::Engine::ScopeTap tap)
+        {
+            std::array<float, 1024> scope {};
+            engine.readScope ((int) tap, scope.data(), (int) scope.size());
+
+            int crossings = 0;
+
+            for (size_t i = 1; i < scope.size(); ++i)
+                if ((scope[i - 1] <= 0.0f) != (scope[i] <= 0.0f))
+                    ++crossings;
+
+            return crossings;
+        };
+
+        const auto lowChannel = crossingsForTap (type55::Engine::ScopeTap::vco1);
+        const auto highChannel = crossingsForTap (type55::Engine::ScopeTap::vco2);
+
+        check (highChannel > lowChannel * 2, "duo gives each channel its own note");
+
+        // Releasing one note must leave the other sounding.
+        juce::MidiBuffer release;
+        release.addEvent (juce::MidiMessage::noteOff (1, 72), 0);
+        buffer.clear();
+        engine.process (buffer, release);
+
+        for (int block = 0; block < 20; ++block)
+        {
+            buffer.clear();
+            engine.process (buffer, empty);
+        }
+
+        check (rmsOf (buffer) > 0.005f, "duo keeps the remaining note sounding");
+    }
+
     // Scope taps must carry the same signal.
     {
         std::array<float, 512> scope {};

@@ -35,11 +35,13 @@ void Engine::reset()
     heldOrder.clear();
     std::fill (std::begin (held), std::end (held), false);
 
-    gate = false;
-    currentNote = -1;
-    pitchNote = 60.0f;
+    gate1 = false;
+    gate2 = false;
+    note1 = -1;
+    note2 = -1;
+    playedNote1 = playedNote2 = 60.0f;
     velocity = 1.0f;
-    currentFreq = targetFreq = 440.0;
+    currentFreq1 = currentFreq2 = targetFreq1 = targetFreq2 = 440.0;
     autoBendValue = 0.0f;
     midiPitchBend = 0.0f;
     midiModWheel = 0.0f;
@@ -67,8 +69,8 @@ void Engine::process (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) 
     if (numChannels > 1)
         channels[1] = buffer.getWritePointer (1);
 
-    if (currentNote >= 0)
-        updateTargetPitch();
+    if (note1 >= 0 || note2 >= 0)
+        updateAssignments();
 
     int position = 0;
 
@@ -148,7 +150,8 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
 
     for (int i = 0; i < numSamples; ++i)
     {
-        currentFreq += (targetFreq - currentFreq) * glideCoefLocal;
+        currentFreq1 += (targetFreq1 - currentFreq1) * glideCoefLocal;
+        currentFreq2 += (targetFreq2 - currentFreq2) * glideCoefLocal;
 
         const auto lfoValue = lfo.process (params.lfo.wave, params.lfo.rate);
         const auto env1 = eg1.process();
@@ -166,7 +169,8 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
         driftPhase1 += driftRate1;
         driftPhase2 += driftRate2;
 
-        const auto voicedFreq = currentFreq * bendRatio * masterTuneRatio;
+        const auto voicedFreq1 = currentFreq1 * bendRatio * masterTuneRatio;
+        const auto voicedFreq2 = currentFreq2 * bendRatio * masterTuneRatio;
 
         const auto pw1 = juce::jlimit (0.05f, 0.95f,
                                        params.vco1.pw + lfoValue * params.lfo.pwm * 0.4f);
@@ -175,13 +179,13 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
 
         const auto pitchLfo = lfoValue * (params.lfo.pitch * 0.10f + modDepth * 0.05f + aftertouchLfo);
 
-        const auto freq1 = (float) voicedFreq * (float) footageRatios[params.vco1.footage]
+        const auto freq1 = (float) voicedFreq1 * (float) footageRatios[params.vco1.footage]
                              * (float) std::exp2 ((params.vco1.tune
                                                    + pitchLfo
                                                    + params.vco1.autoBend * 2.0f * autoBendValue
                                                    + drift1 / 100.0f) / 12.0f)
                              * crossModRatio;
-        const auto freq2 = (float) voicedFreq * (float) footageRatios[params.vco2.footage]
+        const auto freq2 = (float) voicedFreq2 * (float) footageRatios[params.vco2.footage]
                              * (float) std::exp2 ((params.vco2.tune
                                                    + pitchLfo
                                                    + params.vco2.autoBend * 2.0f * autoBendValue
@@ -224,7 +228,7 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
                                * std::exp2 (params.vcf1.envAmount
                                                 * (params.vcf1.envSource == 0 ? env1 : env2) * 6.0f
                                             + params.vcf1.lfoAmount * lfoValue * 2.0f
-                                            + params.vcf1.keyTrack * (pitchNote - 60.0f) / 12.0f
+                                            + params.vcf1.keyTrack * (playedNote1 - 60.0f) / 12.0f
                                             + brilliance1
                                             + velocityOctaves
                                             + aftertouchOctaves
@@ -233,7 +237,7 @@ void Engine::render (float* const* channels, int numChannels, int startSample, i
                                * std::exp2 (params.vcf2.envAmount
                                                 * (params.vcf2.envSource == 0 ? env1 : env2) * 6.0f
                                             + params.vcf2.lfoAmount * lfoValue * 2.0f
-                                            + params.vcf2.keyTrack * (pitchNote - 60.0f) / 12.0f
+                                            + params.vcf2.keyTrack * (playedNote2 - 60.0f) / 12.0f
                                             + brilliance2
                                             + velocityOctaves
                                             + aftertouchOctaves
@@ -336,22 +340,24 @@ void Engine::noteOn (int note, float newVelocity) noexcept
                      : params.velocityCurve == 2 ? std::sqrt (velocity)
                                                  : velocity;
 
-    const auto wasGated = gate;
+    const auto wasGate1 = gate1;
+    const auto wasGate2 = gate2;
 
-    currentNote = selectNote();
-    gate = true;
+    updateAssignments();
 
-    if (! wasGated)
-    {
+    if (! wasGate1 && gate1)
         eg1.noteOn();
+
+    if (! wasGate2 && gate2)
         eg2.noteOn();
+
+    if ((! wasGate1 && gate1) || (! wasGate2 && gate2))
+    {
         autoBendValue = 1.0f;
 
         if (params.lfo.retrig)
             lfo.reset();
     }
-
-    updateTargetPitch();
 }
 
 void Engine::noteOff (int note) noexcept
@@ -362,20 +368,16 @@ void Engine::noteOff (int note) noexcept
     heldOrder.erase (std::remove (heldOrder.begin(), heldOrder.end(), note), heldOrder.end());
     held[note] = false;
 
-    const auto next = selectNote();
+    const auto wasGate1 = gate1;
+    const auto wasGate2 = gate2;
 
-    if (next < 0)
-    {
-        gate = false;
-        currentNote = -1;
+    updateAssignments();
+
+    if (wasGate1 && ! gate1)
         eg1.noteOff();
+
+    if (wasGate2 && ! gate2)
         eg2.noteOff();
-    }
-    else
-    {
-        currentNote = next;
-        updateTargetPitch();
-    }
 }
 
 void Engine::allNotesOff() noexcept
@@ -383,8 +385,11 @@ void Engine::allNotesOff() noexcept
     heldOrder.clear();
     std::fill (std::begin (held), std::end (held), false);
 
-    gate = false;
-    currentNote = -1;
+    gate1 = false;
+    gate2 = false;
+    note1 = -1;
+    note2 = -1;
+
     eg1.noteOff();
     eg2.noteOff();
 }
@@ -402,13 +407,54 @@ int Engine::selectNote() const noexcept
     }
 }
 
-void Engine::updateTargetPitch() noexcept
+void Engine::updateAssignments() noexcept
 {
-    if (currentNote >= 0)
+    const auto shift = params.octaveShift * 12 + params.transpose;
+
+    int first = -1;
+    int second = -1;
+
+    if (! heldOrder.empty())
     {
-        const auto played = currentNote + params.octaveShift * 12 + params.transpose;
-        pitchNote = (float) played;
-        targetFreq = 440.0 * std::exp2 ((played - 69.0) / 12.0);
+        if (params.voiceMode == 0)
+        {
+            // Mono: both channels track the same note.
+            first = second = selectNote();
+        }
+        else
+        {
+            // Duo: each channel takes one note, ordered by the priority setting.
+            std::vector<int> ordered (heldOrder);
+
+            switch (params.notePriority)
+            {
+                case 1:  std::sort (ordered.begin(), ordered.end()); break;
+                case 2:  std::sort (ordered.begin(), ordered.end(), [] (int a, int b) { return a > b; }); break;
+                default: break; // LAST: oldest note stays on channel 1
+            }
+
+            first = ordered[0];
+            second = ordered.size() > 1 ? ordered[1] : ordered[0];
+        }
+    }
+
+    note1 = first;
+    note2 = second;
+    gate1 = first >= 0;
+    gate2 = second >= 0;
+
+    if (first >= 0)
+    {
+        const auto played = first + shift;
+        playedNote1 = (float) played;
+        targetFreq1 = 440.0 * std::exp2 ((played - 69.0) / 12.0);
+    }
+
+    if (second >= 0)
+    {
+        const auto played = second + shift;
+        playedNote2 = (float) played;
+        targetFreq2 = 440.0 * std::exp2 ((played - 69.0) / 12.0);
     }
 }
 
