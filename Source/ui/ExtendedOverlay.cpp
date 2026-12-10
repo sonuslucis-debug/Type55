@@ -204,7 +204,7 @@ ExtendedOverlay::ExtendedOverlay (Type55AudioProcessor& processorToUse)
     addAndMakeVisible (closeKey);
     addAndMakeVisible (footerClose);
 
-    vintageToggle = std::make_unique<ParamToggle> (state, "global_vintageMode", midiLearn);
+    vintageToggle = std::make_unique<ParamToggle> (state, "global_vintageMode", midiLearn, 1.2f);
     addAndMakeVisible (*vintageToggle);
 
     closeKey.onClick = [this] { close(); };
@@ -300,10 +300,14 @@ void ExtendedOverlay::resized()
     const auto dialog = dialogBounds();
     const auto face = faceBounds();
 
-    closeKey.setBounds (juce::roundToInt (face.getRight() - 40.0f),
-                        juce::roundToInt (face.getY() + 16.0f), 28, 24);
-    footerClose.setBounds (juce::roundToInt (face.getRight() - 96.0f),
-                           juce::roundToInt (face.getBottom() - 34.0f), 80, 20);
+    closeKey.setBounds (juce::roundToInt (face.getRight() - 46.0f),
+                        juce::roundToInt (face.getY() + 15.0f), 32, 28);
+    footerClose.setBounds (juce::roundToInt (face.getRight() - 112.0f),
+                           juce::roundToInt (face.getBottom() - 36.0f), 92, 24);
+
+    if (vintageToggle != nullptr)
+        vintageToggle->setBounds (juce::roundToInt (face.getX() + 24.0f),
+                                  juce::roundToInt (face.getBottom() - 35.0f), 34, 22);
 
     auto body = face.reduced (24.0f, 0.0f);
     body.removeFromTop (titleHeight + tabHeight);
@@ -431,7 +435,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
     g.setColour (vintageOn ? Palette::accentPerf : Palette::legendMuted);
     g.drawText (vintageOn ? utf8 ("VINTAGE PATH ACTIVE \xc2\xb7 EXTENDED CONTROLS DISABLED")
                           : utf8 ("EXTENDED PATH ACTIVE \xc2\xb7 CHANGES APPLY LIVE"),
-                juce::Rectangle<float> (face.getX() + 138.0f, face.getBottom() - 34.0f,
-                                        face.getWidth() - 270.0f, 20.0f),
+                juce::Rectangle<float> (face.getX() + 148.0f, face.getBottom() - 34.0f,
+                                        face.getWidth() - 280.0f, 20.0f),
                 juce::Justification::centredLeft, false);
 }
