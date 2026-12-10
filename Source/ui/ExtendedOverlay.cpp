@@ -133,12 +133,13 @@ ExtendedOverlay::ExtendedOverlay (Type55AudioProcessor& processorToUse)
         auto* voice = addGroup ("VOICE", Palette::accentPerf, "MONO");
         voice->addRow ("NOTE PRIORITY",
                        new ParamChoice (state, "global_notePriority", { "LAST", "LOW", "HIGH" }, midiLearn, 1.35f), 120);
+        voice->addRow ("POLY VOICES",
+                       new ParamChoice (state, "global_polyVoices", { "2", "4", "8" }, midiLearn, 1.35f), 120);
         voice->addRow ("BEND RANGE", new ParamStepper (state, "global_pitchBendRange", midiLearn), 90);
 
         auto* performance = addGroup ("PERFORMANCE", Palette::accentPerf, "LIVE");
         performance->addRow (utf8 ("VELOCITY \xe2\x86\x92 VCA"),
-                             new ParamSliderH (state, "perf_velocityToVca", midiLearn), 86);
-        performance->addRow (utf8 ("VELOCITY \xe2\x86\x92 VCF"),
+                             new ParamSliderH (state, "perf_velocityToVca", midiLearn), 86);        performance->addRow (utf8 ("VELOCITY \xe2\x86\x92 VCF"),
                              new ParamSliderH (state, "perf_velocityToVcf", midiLearn), 86);
         performance->addRow (utf8 ("AFTERTOUCH \xe2\x86\x92 VCF"),
                              new ParamSliderH (state, "perf_aftertouchToVcf", midiLearn), 86);

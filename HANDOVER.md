@@ -41,7 +41,9 @@ Working tree clean and pushed at `db42bcb`.
   were never allocated for this repo. Build on the MacBook with `./build.sh`.
 - Preset browser: the program window lists factory and user patches, with Save As and
   Import/Export Preset and Bank.
-- Mono and Duo both work; the face `VOICE` switch is live.
+- Mono, Duo and Poly both work; the face `VOICE` switch is live and POLY uses 2, 4 or 8 voices
+  (set in EXTENDED -> VOICE). Poly allocates one full dual-channel voice per note and steals the
+  oldest when full.
 - Oversampling 1x/2x/4x/8x (QUALITY group in the overlay). The engine renders at the higher
   rate and decimates through a 4th-order low-pass; 1x bypasses the filter entirely.
 - MIDI Learn: right-click any control, choose MIDI Learn, then move a controller. Mappings are
@@ -50,7 +52,7 @@ Working tree clean and pushed at `db42bcb`.
 - Microtuning: EQUAL, JUST or a Scala .scl file, with a selectable root. The active scale is kept
   in the plugin state. Loading a .scl switches the system to SCALA automatically.
 - Not yet tested in Cubase on the MacBook. That is the next real-world check.
-- Deliberately deferred: poly/unison, MPE, separate outputs.
+- Deliberately deferred: MPE and separate outputs.
 - The faceplate is frozen at spec v1.0; the overlay typography was enlarged without moving
   anything on the face.
 - Next step: oversampling (quality), MIDI learn, or the remaining Extended groups.
@@ -272,7 +274,7 @@ Use these as the **Vintage** panel. Values are suggestions; verify against the s
 | Pitch bend range | 0–24 semitones | Default 2. |
 | Brilliance | −100%…+100% | Offsets one or both filters. |
 | Brilliance target | Both / VCF1 / VCF2 | |
-| Voice mode | Mono / Duo | Authentic modes. |
+| Voice mode | Mono / Duo / Poly | Authentic modes plus polyphony. |
 | Note priority | Last / Low / High | |
 | Drift | 0–100% | Slow analogue pitch/filter movement. |
 | Variance | 0–100% | Per-voice component offsets. |

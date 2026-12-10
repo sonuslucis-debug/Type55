@@ -74,7 +74,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout Type55AudioProcessor::create
     addFloat  ("global_masterTune", "Master Tune", { -100.0f, 100.0f, 0.1f }, 0.0f);
     addFloat  ("global_glide", "Glide", { 0.0f, 3.5f, 0.001f }, 0.0f);
     addFloat  ("global_pitchBendRange", "Pitch Bend Range", { 0.0f, 24.0f, 1.0f }, 2.0f);
-    addChoice ("global_voiceMode", "Voice Mode", { "MONO", "DUO" }, 0);
+    addChoice ("global_voiceMode", "Voice Mode", { "MONO", "DUO", "POLY" }, 0);
+    addChoice ("global_polyVoices", "Poly Voices", { "2", "4", "8" }, 1);
     addChoice ("global_notePriority", "Note Priority", { "LAST", "LOW", "HIGH" }, 0);
     addFloat  ("global_brilliance", "Brilliance", { -1.0f, 1.0f, 0.001f }, 0.0f);
     addChoice ("global_brillianceTarget", "Brilliance Target", { "BOTH", "VCF 1", "VCF 2" }, 0);
@@ -186,6 +187,8 @@ type55::Params Type55AudioProcessor::buildParams() const
     p.pitchWheel        = pitchWheel.load();
     p.modWheel          = modWheel.load();
     p.voiceMode         = (int) value ("global_voiceMode");
+    p.polyVoiceCount    = value ("global_polyVoices") < 0.5f ? 2
+                            : value ("global_polyVoices") < 1.5f ? 4 : 8;
     p.notePriority      = (int) value ("global_notePriority");
     p.brilliance        = value ("global_brilliance");
     p.brillianceTarget  = (int) value ("global_brillianceTarget");

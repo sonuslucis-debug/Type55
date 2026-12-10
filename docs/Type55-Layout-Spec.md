@@ -1,7 +1,7 @@
 # Type 55 — Visual Identity & Panel Layout Specification
 
 **Product:** Type 55 — two-channel analogue synthesizer (CS-15-inspired, non-Yamaha branding)
-**Status:** faceplate **LOCKED v1.0** (2026-12-09); Extended overlay **APPROVED v1** (2026-12-09)
+**Status:** faceplate **LOCKED v1.2** (2026-12-10) — VOICE switch gained POLY; Extended overlay **APPROVED v1** (2026-12-09)
 **Reference render:** `mockups/type55-panel.png` (2400 × 1920 PNG; chassis at 1.5× = 2280 × 1713)
 **Overlay render:** `mockups/type55-extended.png` (2400 × 1920 PNG, overlay open at 1.5×)
 **Reference source:** `mockups/panel.html` (CSS/SVG, Montserrat embedded locally)
@@ -336,7 +336,7 @@ Level fader: **LEVEL** (F).
 | Tier | Col 1 | Col 2 | Col 3 |
 |---|---|---|---|
 | 1 | MASTER (K) | TUNE (K) | GLIDE (K) |
-| 2 | BRILLIANCE (K) | VOICE (S2: MONO/DUO) | TARGET (S: BOTH/VCF1/VCF2, Ext) |
+| 2 | BRILLIANCE (K) | VOICE (S: MONO/DUO/POLY) | TARGET (S: BOTH/VCF1/VCF2, Ext) |
 
 ### Parameter IDs
 
@@ -537,7 +537,14 @@ render **disabled at 45 %** in Vintage mode. They never move.
 
 ## 16. Change control
 
-The faceplate is **frozen at v1.0**. From this point:
+The faceplate is **frozen at v1.2**. Revision history:
+
+- **v1.0** - initial locked layout.
+- **v1.1** (2026-12-09) - Extended dialog typography and shell enlarged (1040 × 720). The
+  faceplate itself was left unchanged.
+- **v1.2** (2026-12-10) - the VOICE switch gained a third position, POLY. No other face control
+  moved or changed size.
+From this point:
 
 - Existing control positions, sizes, labels and colours do not change.
 - New sound features go into the **Extended overlay** (preferred) or become a **secondary

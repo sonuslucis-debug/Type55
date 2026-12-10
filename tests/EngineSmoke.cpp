@@ -364,6 +364,74 @@ int main()
         check (rmsOf (buffer) > 0.005f, "duo keeps the remaining note sounding");
     }
 
+    // Poly: a chord sounds and releases cleanly.
+    {
+        engine.reset();
+
+        type55::Params poly;
+        poly.voiceMode = 2;
+        poly.polyVoiceCount = 4;
+        engine.setParams (poly);
+
+        juce::MidiBuffer chord;
+
+        for (const auto note : { 60, 64, 67 })
+            chord.addEvent (juce::MidiMessage::noteOn (1, note, (juce::uint8) 100), 0);
+
+        buffer.clear();
+        engine.process (buffer, chord);
+
+        for (int block = 0; block < 30; ++block)
+        {
+            buffer.clear();
+            engine.process (buffer, empty);
+        }
+
+        check (rmsOf (buffer) > 0.005f, "poly chord sounds");
+
+        juce::MidiBuffer releaseAll;
+
+        for (const auto note : { 60, 64, 67 })
+            releaseAll.addEvent (juce::MidiMessage::noteOff (1, note), 0);
+
+        buffer.clear();
+        engine.process (buffer, releaseAll);
+
+        for (int block = 0; block < 400; ++block)
+        {
+            buffer.clear();
+            engine.process (buffer, empty);
+        }
+
+        check (rmsOf (buffer) < 1.0e-4f, "poly chord releases to silence");
+    }
+
+    // Poly with more notes than voices must not crash or go silent.
+    {
+        engine.reset();
+
+        type55::Params small;
+        small.voiceMode = 2;
+        small.polyVoiceCount = 2;
+        engine.setParams (small);
+
+        juce::MidiBuffer many;
+
+        for (int note = 48; note < 60; ++note)
+            many.addEvent (juce::MidiMessage::noteOn (1, note, (juce::uint8) 100), 0);
+
+        buffer.clear();
+        engine.process (buffer, many);
+
+        for (int block = 0; block < 20; ++block)
+        {
+            buffer.clear();
+            engine.process (buffer, empty);
+        }
+
+        check (rmsOf (buffer) > 0.005f, "poly steals voices without dropping out");
+    }
+
     // Scope taps must carry the same signal.
     {
         std::array<float, 512> scope {};

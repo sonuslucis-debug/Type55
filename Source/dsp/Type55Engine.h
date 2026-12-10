@@ -29,6 +29,7 @@ struct Params
     float variance       = 0.0f;
     int   quality        = 0;      // 0..3 => 1x, 2x, 4x, 8x
     bool  vintageMode    = true;
+    int   polyVoiceCount = 4;      // 2, 4 or 8
 
     // Extended performance and oscillator options
     float velocityToVca    = 0.0f;
@@ -135,6 +136,45 @@ public:
     enum class ScopeTap { vco1 = 0, vco2, vcf1, vcf2, vca1, vca2, count };
 
     static constexpr int scopeSize = 2048;
+    static constexpr int maxPolyVoices = 8;
+
+    /*  One polyphonic note: the complete dual-channel voice.  */
+    struct PolyVoice
+    {
+        dsp::Vco vco1, vco2;
+        dsp::Svf vcf1, vcf2;
+        dsp::Adsr eg1, eg2;
+
+        int note = -1;
+        bool active = false;
+        juce::uint32 age = 0;
+
+        double currentFreq = 440.0, targetFreq = 440.0;
+        double subPhase = 0.0, driftPhase1 = 0.0, driftPhase2 = 0.0;
+        double driftRate1 = 0.0, driftRate2 = 0.0;
+        double sampleRate = 44100.0;
+        float autoBendCoef = 0.0f;
+        float autoBendValue = 0.0f;
+        float velocity = 1.0f;
+        float shapedVelocity = 1.0f;
+
+        struct Outputs
+        {
+            float vco1 = 0.0f, vco2 = 0.0f, vcf1 = 0.0f, vcf2 = 0.0f;
+            float vca1 = 0.0f, vca2 = 0.0f;
+        };
+
+        void prepare (double sampleRate);
+        void reset();
+        void start (int midiNote, float vel, const Params& params, double sampleRate,
+                    double frequency);
+        void release();
+        bool isFinished() const noexcept { return ! eg1.isActive() && ! eg2.isActive(); }
+
+        Outputs render (const Params& params, float lfoValue, float bendRatio,
+                        float masterTuneRatio, float modDepth, float glideCoef,
+                        juce::Random& noiseRandom);
+    };
 
     Engine() = default;
 
@@ -170,6 +210,12 @@ private:
 
     int  selectNote() const noexcept;
     void updateAssignments() noexcept;
+
+    void polyNoteOn (int note, float velocity) noexcept;
+    void polyNoteOff (int note) noexcept;
+    void renderPolySegment (float* channel1, float* channel2, int startSample,
+                            int numSamples, float bendRatio, float masterTuneRatio,
+                            float modDepth, float glideCoefLocal) noexcept;
 
     Params params;
 
@@ -220,6 +266,9 @@ private:
     int oversampleFactor = 1;
     juce::AudioBuffer<float> renderBuffer;
     dsp::Biquad decimator[2][2];
+
+    std::array<PolyVoice, maxPolyVoices> polyVoices;
+    juce::uint32 voiceAgeCounter = 0;
 
     double sampleRate = 44100.0;
     int    blockSize = 512;

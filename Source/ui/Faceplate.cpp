@@ -203,7 +203,7 @@ void Faceplate::buildSections()
         performance->addKnob   (1, 1, "global_masterTune", "TUNE");
         performance->addKnob   (2, 1, "global_glide", "GLIDE");
         performance->addKnob   (0, 2, "global_brilliance", "BRILLIANCE");
-        performance->addChoice (1, 2, "global_voiceMode", { "MONO", "DUO" }, { "VOICE" });
+        performance->addChoice (1, 2, "global_voiceMode", { "MONO", "DUO", "POLY" }, { "VOICE" });
         performance->addChoice (2, 2, "global_brillianceTarget", { "BOTH", "VCF 1", "VCF 2" },
                                 { "TARGET" });
     }

@@ -28,6 +28,9 @@ void Engine::prepare (double newSampleRate, int maximumBlockSize, int numOutputC
     eg2.prepare (sampleRate);
     lfo.prepare (sampleRate);
 
+    for (auto& voice : polyVoices)
+        voice.prepare (sampleRate);
+
     reset();
 }
 
@@ -43,9 +46,204 @@ void Engine::updateInternalRate() noexcept
     eg2.prepare (sampleRate);
     lfo.prepare (sampleRate);
 
+    for (auto& voice : polyVoices)
+        voice.prepare (sampleRate);
+
     for (auto& channel : decimator)
         for (auto& stage : channel)
             stage.reset();
+}
+
+//------------------------------------------------------------------------------------------
+void Engine::PolyVoice::prepare (double newSampleRate)
+{
+    sampleRate = newSampleRate > 0.0 ? newSampleRate : 44100.0;
+
+    vco1.prepare (sampleRate);
+    vco2.prepare (sampleRate);
+    vcf1.prepare (sampleRate);
+    vcf2.prepare (sampleRate);
+    eg1.prepare (sampleRate);
+    eg2.prepare (sampleRate);
+
+    autoBendCoef = (float) (1.0 - std::exp (-1.0 / (0.15 * sampleRate)));
+    driftRate1 = juce::MathConstants<double>::twoPi * 0.07 / sampleRate;
+    driftRate2 = juce::MathConstants<double>::twoPi * 0.11 / sampleRate;
+
+    reset();
+}
+
+void Engine::PolyVoice::reset()
+{
+    vco1.reset();
+    vco2.reset();
+    vcf1.reset();
+    vcf2.reset();
+    eg1.reset();
+    eg2.reset();
+
+    note = -1;
+    active = false;
+    currentFreq = targetFreq = 440.0;
+    subPhase = driftPhase1 = driftPhase2 = 0.0;
+    autoBendValue = 0.0f;
+    velocity = shapedVelocity = 1.0f;
+}
+
+void Engine::PolyVoice::start (int midiNote, float vel, const Params& params,
+                               double, double frequency)
+{
+    note = midiNote;
+    active = true;
+
+    velocity = juce::jlimit (0.0f, 1.0f, vel);
+    shapedVelocity = params.velocityCurve == 1 ? velocity * velocity
+                     : params.velocityCurve == 2 ? std::sqrt (velocity)
+                                                 : velocity;
+
+    currentFreq = targetFreq = frequency;
+    autoBendValue = 1.0f;
+    subPhase = 0.0;
+
+    vco1.reset();
+    vco2.reset();
+    vcf1.reset();
+    vcf2.reset();
+    eg1.reset();
+    eg2.reset();
+    eg1.noteOn();
+    eg2.noteOn();
+}
+
+void Engine::PolyVoice::release()
+{
+    eg1.noteOff();
+    eg2.noteOff();
+}
+
+Engine::PolyVoice::Outputs Engine::PolyVoice::render (const Params& params, float lfoValue,
+                                                      float bendRatio, float masterTuneRatio,
+                                                      float modDepth, float glideCoef,
+                                                      juce::Random& noiseRandom)
+{
+    Outputs out;
+
+    currentFreq += (targetFreq - currentFreq) * glideCoef;
+
+    const auto env1 = eg1.process();
+    const auto env2 = eg2.process();
+
+    if (isFinished())
+    {
+        active = false;
+        return out;
+    }
+
+    autoBendValue *= (1.0f - autoBendCoef);
+
+    const auto drift1 = (float) std::sin (driftPhase1) * params.drift * 9.0f;
+    const auto drift2 = (float) std::sin (driftPhase2) * params.drift * 9.0f;
+    const auto variance2 = params.variance * 7.0f;
+
+    driftPhase1 += driftRate1;
+    driftPhase2 += driftRate2;
+
+    const auto voicedFreq = currentFreq * bendRatio * masterTuneRatio;
+
+    const auto pw1 = juce::jlimit (0.05f, 0.95f, params.vco1.pw + lfoValue * params.lfo.pwm * 0.4f);
+    const auto pw2 = juce::jlimit (0.05f, 0.95f, params.vco2.pw + lfoValue * params.lfo.pwm * 0.4f);
+
+    const auto pitchLfo = lfoValue * (params.lfo.pitch * 0.10f + modDepth * 0.05f);
+
+    const auto freq1 = (float) voicedFreq * (float) footageRatios[params.vco1.footage]
+                         * (float) std::exp2 ((params.vco1.tune
+                                               + pitchLfo
+                                               + params.vco1.autoBend * 2.0f * autoBendValue
+                                               + drift1 / 100.0f) / 12.0f);
+    const auto freq2 = (float) voicedFreq * (float) footageRatios[params.vco2.footage]
+                         * (float) std::exp2 ((params.vco2.tune
+                                               + pitchLfo
+                                               + params.vco2.autoBend * 2.0f * autoBendValue
+                                               + (drift2 + variance2) / 100.0f) / 12.0f);
+
+    const auto osc1 = params.vco1.on ? vco1.process (freq1, params.vco1.wave, pw1)
+                                         * params.vco1.level
+                                     : 0.0f;
+
+    if (params.oscSync && vco1.consumeWrap())
+        vco2.reset();
+
+    const auto osc2 = params.vco2.on ? vco2.process (freq2, params.vco2.wave, pw2)
+                                         * params.vco2.level
+                                     : 0.0f;
+
+    subPhase += (double) (freq1 * 0.5f) / sampleRate;
+
+    if (subPhase >= 1.0)
+        subPhase -= 1.0;
+
+    const auto sub = (subPhase < 0.5 ? 1.0f : -1.0f) * params.subLevel * 0.5f;
+
+    const auto noise = (noiseRandom.nextFloat() * 2.0f - 1.0f) * params.mix.noise;
+
+    const auto in1 = osc1 * params.mix.vco1ToVcf1
+                   + osc2 * params.mix.vco2ToVcf1
+                   + sub + noise;
+    const auto in2 = osc1 * params.mix.vco1ToVcf2
+                   + osc2 * params.mix.vco2ToVcf2
+                   + sub
+                   + (noiseRandom.nextFloat() * 2.0f - 1.0f) * params.mix.noiseToVcf2;
+
+    const auto velocityOctaves = params.velocityToVcf * (shapedVelocity - 0.5f) * 4.0f;
+    const auto filterFmOctaves = params.filterFm * osc2 * 2.0f;
+
+    const auto cutoff1 = params.vcf1.cutoff
+                           * std::exp2 (params.vcf1.envAmount
+                                            * (params.vcf1.envSource == 0 ? env1 : env2) * 6.0f
+                                        + params.vcf1.lfoAmount * lfoValue * 2.0f
+                                        + params.vcf1.keyTrack * (note - 60.0f) / 12.0f
+                                        + velocityOctaves + filterFmOctaves);
+    const auto cutoff2 = params.vcf2.cutoff
+                           * std::exp2 (params.vcf2.envAmount
+                                            * (params.vcf2.envSource == 0 ? env1 : env2) * 6.0f
+                                        + params.vcf2.lfoAmount * lfoValue * 2.0f
+                                        + params.vcf2.keyTrack * (note - 60.0f) / 12.0f
+                                        + velocityOctaves + filterFmOctaves);
+
+    const auto filtered1 = params.vcf1.on
+                               ? vcf1.process (in1, cutoff1, params.vcf1.resonance,
+                                               params.vcf1.mode, params.vcf1.drive)
+                               : in1;
+    const auto filtered2 = params.vcf2.on
+                               ? vcf2.process (in2, cutoff2, params.vcf2.resonance,
+                                               params.vcf2.mode, params.vcf2.drive)
+                               : in2;
+
+    const auto velocityGain = 1.0f - params.velocityToVca + params.velocityToVca * shapedVelocity;
+
+    const auto amp1 = params.vca1.on
+                          ? (params.vca1.initial
+                             + (1.0f - params.vca1.initial)
+                                   * (params.vca1.egSource == 0 ? env1 : env2))
+                                * (1.0f - params.vca1.lfoAmount * (0.5f + 0.5f * lfoValue))
+                                * params.vca1.level * velocityGain
+                          : 0.0f;
+    const auto amp2 = params.vca2.on
+                          ? (params.vca2.initial
+                             + (1.0f - params.vca2.initial)
+                                   * (params.vca2.egSource == 0 ? env1 : env2))
+                                * (1.0f - params.vca2.lfoAmount * (0.5f + 0.5f * lfoValue))
+                                * params.vca2.level * velocityGain
+                          : 0.0f;
+
+    out.vco1 = osc1;
+    out.vco2 = osc2;
+    out.vcf1 = filtered1;
+    out.vcf2 = filtered2;
+    out.vca1 = filtered1 * amp1;
+    out.vca2 = filtered2 * amp2;
+
+    return out;
 }
 
 void Engine::reset()
@@ -76,6 +274,9 @@ void Engine::reset()
     lastOsc2 = 0.0f;
     subPhase = 0.0;
     driftPhase1 = driftPhase2 = 0.0;
+
+    for (auto& voice : polyVoices)
+        voice.reset();
 }
 
 void Engine::process (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) noexcept
@@ -207,6 +408,13 @@ void Engine::render (float* channel1, float* channel2, int startSample, int numS
     const auto autoBendLocal = (float) (1.0 - std::exp (-1.0 / (0.15 * sampleRate)));
 
     const auto modDepth = juce::jmax (params.modWheel, midiModWheel);
+
+    if (params.voiceMode == 2)
+    {
+        renderPolySegment (channel1, channel2, startSample, numSamples, bendRatio,
+                           masterTuneRatio, modDepth, glideCoefLocal);
+        return;
+    }
 
     const auto driftRate1 = juce::MathConstants<double>::twoPi * 0.07 / sampleRate;
     const auto driftRate2 = juce::MathConstants<double>::twoPi * 0.11 / sampleRate;
@@ -361,6 +569,115 @@ void Engine::render (float* channel1, float* channel2, int startSample, int numS
     }
 }
 
+void Engine::polyNoteOn (int note, float newVelocity) noexcept
+{
+    const auto count = juce::jlimit (1, maxPolyVoices, params.polyVoiceCount);
+
+    PolyVoice* target = nullptr;
+
+    for (int i = 0; i < count; ++i)
+        if (polyVoices[(size_t) i].active && polyVoices[(size_t) i].note == note)
+        {
+            target = &polyVoices[(size_t) i];
+            break;
+        }
+
+    if (target == nullptr)
+        for (int i = 0; i < count; ++i)
+            if (! polyVoices[(size_t) i].active)
+            {
+                target = &polyVoices[(size_t) i];
+                break;
+            }
+
+    if (target == nullptr)
+    {
+        target = &polyVoices[0];
+
+        for (int i = 1; i < count; ++i)
+            if (polyVoices[(size_t) i].age < target->age)
+                target = &polyVoices[(size_t) i];
+    }
+
+    const auto shift = params.octaveShift * 12 + params.transpose;
+    const auto frequency = frequencyForNote (note + shift);
+
+    target->start (note, newVelocity, params, sampleRate, frequency);
+    target->age = ++voiceAgeCounter;
+
+    if (params.lfo.retrig)
+        lfo.reset();
+}
+
+void Engine::polyNoteOff (int note) noexcept
+{
+    const auto count = juce::jlimit (1, maxPolyVoices, params.polyVoiceCount);
+
+    for (int i = 0; i < count; ++i)
+    {
+        auto& voice = polyVoices[(size_t) i];
+
+        if (voice.active && voice.note == note)
+            voice.release();
+    }
+}
+
+void Engine::renderPolySegment (float* channel1, float* channel2, int startSample,
+                                int numSamples, float bendRatio, float masterTuneRatio,
+                                float modDepth, float glideCoefLocal) noexcept
+{
+    const auto count = juce::jlimit (1, maxPolyVoices, params.polyVoiceCount);
+
+    for (int i = 0; i < count; ++i)
+    {
+        auto& voice = polyVoices[(size_t) i];
+        voice.eg1.set (params.eg1.attack, params.eg1.decay, params.eg1.sustain,
+                       params.eg1.release, params.eg1.range5x);
+        voice.eg2.set (params.eg2.attack, params.eg2.decay, params.eg2.sustain,
+                       params.eg2.release, params.eg2.range5x);
+    }
+
+    for (int sample = 0; sample < numSamples; ++sample)
+    {
+        const auto lfoValue = lfo.process (params.lfo.wave, params.lfo.rate);
+
+        PolyVoice::Outputs sum;
+
+        for (int i = 0; i < count; ++i)
+        {
+            auto& voice = polyVoices[(size_t) i];
+
+            if (! voice.active)
+                continue;
+
+            const auto out = voice.render (params, lfoValue, bendRatio, masterTuneRatio,
+                                           modDepth, glideCoefLocal, noiseRandom);
+
+            sum.vco1 += out.vco1;
+            sum.vco2 += out.vco2;
+            sum.vcf1 += out.vcf1;
+            sum.vcf2 += out.vcf2;
+            sum.vca1 += out.vca1;
+            sum.vca2 += out.vca2;
+        }
+
+        if ((scopeCounter++ % oversampleFactor) == 0)
+        {
+            const auto scopeIndex = scopePos & (scopeSize - 1);
+            scopeData[(size_t) ScopeTap::vco1][scopeIndex] = sum.vco1;
+            scopeData[(size_t) ScopeTap::vco2][scopeIndex] = sum.vco2;
+            scopeData[(size_t) ScopeTap::vcf1][scopeIndex] = sum.vcf1;
+            scopeData[(size_t) ScopeTap::vcf2][scopeIndex] = sum.vcf2;
+            scopeData[(size_t) ScopeTap::vca1][scopeIndex] = sum.vca1;
+            scopeData[(size_t) ScopeTap::vca2][scopeIndex] = sum.vca2;
+            ++scopePos;
+        }
+
+        channel1[startSample + sample] = sum.vca1;
+        channel2[startSample + sample] = sum.vca2;
+    }
+}
+
 void Engine::handleMidi (const juce::MidiMessage& message) noexcept
 {
     if (message.isNoteOn())
@@ -398,6 +715,12 @@ void Engine::noteOn (int note, float newVelocity) noexcept
     if (note < 0 || note > 127)
         return;
 
+    if (params.voiceMode == 2)
+    {
+        polyNoteOn (note, newVelocity);
+        return;
+    }
+
     heldOrder.erase (std::remove (heldOrder.begin(), heldOrder.end(), note), heldOrder.end());
     heldOrder.push_back (note);
     held[note] = true;
@@ -433,6 +756,12 @@ void Engine::noteOff (int note) noexcept
     if (note < 0 || note > 127)
         return;
 
+    if (params.voiceMode == 2)
+    {
+        polyNoteOff (note);
+        return;
+    }
+
     heldOrder.erase (std::remove (heldOrder.begin(), heldOrder.end(), note), heldOrder.end());
     held[note] = false;
 
@@ -460,6 +789,10 @@ void Engine::allNotesOff() noexcept
 
     eg1.noteOff();
     eg2.noteOff();
+
+    for (auto& voice : polyVoices)
+        if (voice.active)
+            voice.release();
 }
 
 int Engine::selectNote() const noexcept
