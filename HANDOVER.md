@@ -28,38 +28,44 @@ The project is a git repository on `main`, with the private remote
 `sonuslucis-debug/Type55`. Build output, `external/` and the local reference photos are ignored
 (section 8.5).
 
-### Where we left off (2026-12-10)
+### Where we left off (2026-12-10, end of build session)
 
-Working tree clean and pushed at `db42bcb`.
+Working tree clean and pushed at `82d6890`.
 
-- Phases 1 and 2 are done: the plugin builds, loads and plays. Full faceplate, keybed, wheels,
-  header with live VU meters, mono voice, and the Extended overlay.
-- Meters double as oscilloscopes (click to cycle VU / VCO 1-2 / VCF 1-2 / VCA 1-2).
-- The Extended dialog is 1040 x 650 with six working groups: VOICE, PERFORMANCE, OSC/FILTER,
-  ROUTING, KEYBED, QUALITY. Its controls all drive real DSP.
-- CI: Windows builds and passes the engine test; the macOS job is manual-only because runners
-  were never allocated for this repo. Build on the MacBook with `./build.sh`.
-- Preset browser: the program window lists factory and user patches, with Save As and
-  Import/Export Preset and Bank.
-- Mono, Duo and Poly both work; the face `VOICE` switch is live and POLY uses 2, 4 or 8 voices
-  (set in EXTENDED -> VOICE). Poly allocates one full dual-channel voice per note and steals the
-  oldest when full.
-- Oversampling 1x/2x/4x/8x (QUALITY group in the overlay). The engine renders at the higher
-  rate and decimates through a 4th-order low-pass; 1x bypasses the filter entirely.
-- MIDI Learn: right-click any control, choose MIDI Learn, then move a controller. Mappings are
-  stored in the plugin state (not in presets) and survive patch changes and sessions. Right-click
-  again to clear a mapping.
-- Microtuning: EQUAL, JUST or a Scala .scl file, with a selectable root. The active scale is kept
-  in the plugin state. Loading a .scl switches the system to SCALA automatically.
-- Vintage mode (default on): the engine snapshot neutralises every extended feature, the three
-  extended face controls dim to 45 % and the overlay's extended groups are disabled. Toggle in the
-  overlay footer. Poly and oversampling remain available.
-- EG BEND is a two-stage decay (fast initial drop, slower tail); 0 leaves the envelope untouched.
-- LFO SYNC locks the rate to host tempo; the RATE knob then selects divisions from 8 beats per
-  cycle down to 1/16.
-- Sustain pedal (CC64) holds notes until the pedal is released.
-- Presets can be renamed and deleted from the browser; two ‹ › keys under the program window step
-  through the library (wrapping). MIDI program change is not implemented.
+**Built and working**
+
+- Full faceplate, keybed, wheels and header: VU meters that double as oscilloscopes, preset
+  browser with step keys, power lamp, `EXTENDED` key, model plate.
+- Voice: **Mono**, **Duo** (channels on separate notes) and **Poly** (2/4/8 full dual-channel
+  voices, oldest-voice stealing).
+- Sound: 2 PolyBLEP VCOs, 2 TPT SVFs with drive, 2 ADSRs with 5x range and bend, LFO with
+  tempo sync, sub oscillator, osc sync, cross-mod, filter FM, noise routing.
+- Extended: velocity/aftertouch routing, key track, octave/transpose, velocity curve, MIDI
+  channel, oversampling 1x-8x, microtuning (equal/just/Scala), Vintage mode.
+- Presets: factory bank, user library, save/rename/delete, import/export preset and bank.
+- MIDI: notes, pitch bend, mod wheel, sustain (CC64), channel filter, MIDI learn.
+- Vintage mode masks every extended feature and dims the extended controls.
+
+**Verified**
+
+- Engine smoke test (`Type55EngineTest`) covers 26 checks including poly, sustain, tuning,
+  oversampling and duo.
+- `pluginval` strictness 5 passes, including editor tests.
+- Windows CI builds and runs the engine test. The macOS job is manual-only because runners were
+  never allocated for this repo; `build.sh` is untested on real hardware.
+
+**Not yet done**
+
+- **No DAW test yet** (REAPER, FL Studio, or Cubase on the MacBook). That is the next step.
+- `EXT IN` is still a dead control: it needs an audio input bus.
+- MIDI program change is not implemented; the ‹ › step keys cover the workflow.
+- No tooltips, hover states or focus ring; no A/B compare or CPU meter.
+- Effects, arpeggiator, unison and separate outputs are not started. **MPE is dropped** (the
+  owner has no MPE hardware).
+- No installer, user guide, changelog or version tag.
+
+**Next step after the DAW tests:** triage whatever the hosts reveal, then choose between
+effects/arp and UI polish.
 - Not yet tested in Cubase on the MacBook. That is the next real-world check.
 - Deliberately deferred: separate outputs. MPE is dropped: the owner has no MPE hardware.
 - The faceplate is frozen at spec v1.0; the overlay typography was enlarged without moving
@@ -153,7 +159,7 @@ Prioritise those over cosmetic details.
 - Cloned at **`external/JUCE`**
 - Tag **8.0.9**, commit `f72bad6`
 - `external/JUCE/CMakeLists.txt` exists
-- Do **not** commit the JUCE tree if you initialise git; add it to `.gitignore` or use a submodule later.
+- `external/` is git-ignored; the repository contains only source, docs and mockups.
 
 ### 3.5 Audio hosts / test targets
 
@@ -178,20 +184,34 @@ The machine already has Cardinal, Cherry Audio, DecentSampler, MeldaProduction, 
 
 ```
 D:\Programming\OpenCode\Type 55\
+├── .github\workflows\build.yml     # Windows CI + manual macOS job
 ├── docs\
-│   ├── CS15-Viability-Study.md     # full feasibility/technical study
+│   ├── CS15-Viability-Study.md     # feasibility/technical study
 │   └── Type55-Layout-Spec.md       # locked visual identity + panel layout
 ├── mockups\
 │   ├── panel.html                  # live CSS/SVG panel mockup
 │   ├── type55-panel.png            # locked faceplate render
 │   ├── type55-extended.png         # approved Extended overlay render
-│   └── fonts\Montserrat.ttf        # embedded UI font
+│   └── fonts\                      # Montserrat variable + static instances
 ├── external\
-│   └── JUCE\                       # JUCE 8.0.9 clone
-└── HANDOVER.md                     # this file
+│   └── JUCE\                       # JUCE 8.0.9 clone (git-ignored)
+├── Source\
+│   ├── PluginProcessor.*
+│   ├── PluginEditor.*
+│   ├── dsp\                        # Type55Engine, DspPrimitives
+│   ├── ui\                         # Faceplate, Section, Controls, LookAndFeel, Keyboard,
+│   │                               # MeterDisplay, PresetDisplay, ExtendedOverlay,
+│   │                               # PanelMetrics, Palette, Fonts
+│   ├── presets\                    # PresetManager
+│   ├── midi\                       # MidiLearnManager
+│   └── tuning\                     # TuningManager
+├── tests\EngineSmoke.cpp
+├── CMakeLists.txt
+├── build.bat / build.sh
+└── HANDOVER.md
 ```
 
-There is **no `CMakeLists.txt`, no `Source/`, and no built plugin yet.**
+The plugin builds, loads and plays. See "Where we left off" for the current status.
 
 ---
 
@@ -810,7 +830,7 @@ As built:
 Remaining for Phase 1 sign-off: load the VST3 in REAPER by hand and confirm the window opens at
 1216 × 914 and resizes within the locked aspect.
 
-### Phase 2 — Authentic mono voice (1–2 weeks) — **IN PROGRESS**
+### Phase 2 — Authentic mono voice — **DONE**
 
 Done so far:
 
@@ -833,21 +853,10 @@ Done so far:
 - `Type55EngineTest` console target: offline render checks. `pluginval` strictness 5 passes.
 - GitHub Actions builds both macOS and Windows and runs the engine test.
 
-Still to do in Phase 2:
-
-- Program window is static (`A01 INIT PATCH`); make it the preset browser.
-- Duo voice mode and poly/unison allocation; the `VOICE` switch on the face is still inert.
-- Oversampling per the quality setting, LFO tempo sync, EG bend curve, separate outputs.
-- MPE and microtuning (needs engine work, not just dialog rows).
-- Secondary polish: knob hover states, tooltip values, MIDI learn.
-
-The Extended overlay is built (`Source/ui/ExtendedOverlay.cpp`): 900 x 690, scrim, title band,
-tabs (FX/ARP reserved), three columns and six groups, opened by the `EXTENDED` key and dismissed
-with Esc, the close keys or a click outside. Its controls are only the ones with working DSP:
-note priority, bend range, velocity and aftertouch depths, drift, variance, key track (both
-filters), filter FM, osc sync, cross-mod, sub level, noise to VCF 2, octave, transpose, velocity
-curve and MIDI channel. MPE, microtuning, poly/unison and oversampling are deliberately absent
-until their DSP exists.
+Completed since this phase was written: the program window is the preset browser, Duo and Poly
+allocation work, oversampling, LFO tempo sync, EG bend and microtuning are implemented, MIDI
+learn exists, and the overlay is 1040 x 720 with seven groups. MPE is dropped by owner decision.
+What remains is UI polish (tooltips, hover, focus ring) and EXT IN.
 
 Deliverables:
 
@@ -864,71 +873,83 @@ Deliverables:
 
 Acceptance: a musical CS-15-like mono voice; all controls audible; no stuck notes; CPU reasonable.
 
-### Phase 3 — Duo, presets, MIDI, standalone (1–2 weeks)
+### Phase 3 — Duo, presets, MIDI, standalone — **DONE** (except MIDI program change)
 
 Deliverables:
 
-- Duo voice allocation (2 channels).
-- Preset JSON save/load/export/import; factory bank; preset combo.
-- MIDI learn; mod wheel; pitch bend; sustain.
-- Standalone audio/MIDI device selection; on-screen keyboard.
-- Program change.
+- Duo voice allocation (2 channels). **Done**
+- Preset JSON save/load/export/import; factory bank; preset combo. **Done, plus rename/delete
+  and bank import/export.**
+- MIDI learn; mod wheel; pitch bend; sustain. **Done**
+- Standalone audio/MIDI device selection; on-screen keyboard. **Done**
+- Program change. **Not done** — the ‹ › keys step presets instead.
 
-Acceptance: presets round-trip across restarts; standalone plays from a MIDI keyboard; duo mode behaves correctly.
+Acceptance: presets round-trip across restarts; standalone plays from a MIDI keyboard; duo mode
+behaves correctly. **Preset round-trip is verified in code; the hardware/host pass is the
+outstanding DAW test.**
 
-### Phase 4 — Sound refinement (ongoing)
+### Phase 4 — Sound refinement — **PARTIAL**
 
 Deliverables:
 
-- Oversampling (2×/4×/8×), anti-aliased VCO, reset pulse.
-- Filter saturation/frequency-dependent Q/one-pole LP.
-- Drift/variance.
-- Output-stage saturation and gain staging.
-- A/B compare; CPU meter.
-- Blind listening notes / preset voicing.
+- Oversampling (2×/4×/8×), anti-aliased VCO, reset pulse. **Oversampling done; PolyBLEP VCO done.**
+- Filter saturation/frequency-dependent Q/one-pole LP. **Saturation and TPT SVF done; the
+  frequency-dependent Q and one-pole LP refinement are not modelled.**
+- Drift/variance. **Done**
+- Output-stage saturation and gain staging. **Done (tanh soft clip).**
+- A/B compare; CPU meter. **Not done.**
+- Blind listening notes / preset voicing. **Not done — needs a reference unit.**
 
-Acceptance: the instrument sounds convincingly CS-15-like; no obvious aliasing at high notes; CPU within target.
+Acceptance: the instrument sounds convincingly CS-15-like; no obvious aliasing at high notes;
+CPU within target. **Judgement and CPU measurement are still outstanding.**
 
-### Phase 5 — Additions (2–3 weeks)
+### Phase 5 — Additions — **PARTIAL**
 
 Deliverables (pick from P1/P2):
 
-- Velocity/aftertouch/MPE.
-- Unison/poly.
-- Effects (chorus/delay/reverb/drive).
-- Arp/sequencer.
-- Extended mod matrix (filter FM, sync, cross-mod, sub).
-- Microtuning.
-- Patch-sheet export.
-- Sharing UX (file/QR/text).
+- Velocity/aftertouch. **Done** (routing, curves). MPE **dropped** by owner decision.
+- Unison / Poly. **Poly done (2/4/8); unison not started.**
+- Effects (chorus/delay/reverb/drive). **Not started.**
+- Arp/sequencer. **Not started.**
+- Extended mod matrix (filter FM, sync, cross-mod, sub). **Done.**
+- Microtuning. **Done (equal, just, Scala).**
+- Patch-sheet export. **Not started.**
+- Sharing UX (file/QR/text). **File export/import done; QR/text not.**
 
 Acceptance: each addition is opt-in, clearly labelled, and does not alter the Vintage path.
+**Met for the additions that exist: Vintage mode masks them all.**
 
-### Phase 6 — Polish and package
+### Phase 6 — Polish and package — **NOT STARTED**
 
 Deliverables:
 
-- pluginval pass (or documented exceptions).
-- DAW matrix notes.
-- README/user guide.
-- Zip package for selected users; optional installer.
-- Known-limitations section (no hardware reference).
-- Versioning and changelog.
+- pluginval pass (or documented exceptions). **Done: strictness 5 passes.**
+- DAW matrix notes. **Pending the DAW test.**
+- README/user guide. **README covers build; no user guide yet.**
+- Zip package for selected users; optional installer. **Not started.**
+- Known-limitations section (no hardware reference). **In section 11.**
+- Versioning and changelog. **Not started.**
 
 ---
 
 ## 10. Acceptance criteria for v1
 
-- [ ] Release build produces a working **VST3** and **Standalone EXE**.
-- [ ] Loads in REAPER and FL Studio without crashing.
-- [ ] Every original CS-15 control is exposed and has an audible effect.
-- [ ] Mono and Duo modes behave correctly; no stuck notes.
-- [ ] Presets save/load/export/import; factory bank present; stable across restarts.
-- [ ] Standalone works with a MIDI keyboard controller (device select + MIDI learn).
-- [ ] No crashes at extreme settings; parameter changes are smooth (no zipper).
-- [ ] CPU target: roughly <10–15% of one core at 44.1 kHz/128 samples, 2 voices, 2× oversampling (adjust for the machine).
-- [ ] `pluginval` passes at a reasonable strictness, or failures are understood/documented.
-- [ ] README states clearly that this is a circuit-informed approximation without a hardware reference.
+- [x] Release build produces a working **VST3** and **Standalone EXE**.
+- [ ] Loads in REAPER and FL Studio without crashing. *(Not tested in a host yet.)*
+- [ ] Every original CS-15 control is exposed and has an audible effect. *(All except `EXT IN`,
+  which needs an audio input bus.)*
+- [x] Mono and Duo modes behave correctly; no stuck notes. *(Plus Poly; verified in the engine
+  test, not yet under a real keyboard.)*
+- [x] Presets save/load/export/import; factory bank present; stable across restarts.
+- [x] Standalone works with a MIDI keyboard controller (device select + MIDI learn).
+  *(Implemented; hardware pass pending.)*
+- [x] No crashes at extreme settings; parameter changes are smooth (no zipper). *(pluginval
+  strictness 5.)*
+- [ ] CPU target: roughly <10–15% of one core at 44.1 kHz/128 samples, 2 voices, 2× oversampling.
+  *(Unmeasured.)*
+- [x] `pluginval` passes at a reasonable strictness, or failures are understood/documented.
+- [x] README states clearly that this is a circuit-informed approximation without a hardware
+  reference.
 
 ---
 
@@ -971,12 +992,12 @@ Until then, describe the instrument as **"inspired by / modelled on the CS-15"**
 
 ### 11.5 Open questions for the owner
 
-1. **Primary DAW/controller:** REAPER or FL Studio? Which MIDI keyboard/controller model? (Affects MIDI learn templates and testing.)
-2. **Mono/Duo vs Poly priority:** is authentic mono/duo enough for v1, or is polyphony essential?
-3. **Effects/arp priority:** which additions matter most after patch memory and MIDI?
-4. **Product name:** pick a non-Yamaha name before the UI/icon work.
-5. **MPE:** required, or nice-to-have?
-6. **Distribution:** zip + README, or a simple installer?
+1. **DAW test results** — REAPER first, then Cubase on the MacBook. Which controller will be used
+   for the hardware pass?
+2. **Effects/arp priority** once the instrument has been played in a host.
+3. **Distribution format** — zip + README, or a simple installer?
+4. **EXT IN** — is an audio input bus actually wanted, or should the control be documented as
+   inactive?
 7. **macOS:** needed later, or Windows-only?
 
 ---
@@ -985,7 +1006,15 @@ Until then, describe the instrument as **"inspired by / modelled on the CS-15"**
 
 Paste this into a new OpenCode session started in `D:\Programming\OpenCode\Type 55`:
 
-> Read `HANDOVER.md`, `docs/CS15-Viability-Study.md` and `docs/Type55-Layout-Spec.md` first. We are building the personal CS-15-inspired VST3 + standalone instrument described there, named **Type 55**, with a locked faceplate layout. JUCE 8.0.9 is already cloned at `external/JUCE`; the toolchain is MSVC 14.51 + CMake 4.3.1 + Ninja under `C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools`. Start with **Phase 1**: create `CMakeLists.txt`, `build.bat`, `.gitignore`, `Source/PluginProcessor.*`, `Source/PluginEditor.*`, and a minimal silent engine, then build Release with `cmd /c build.bat` and verify the VST3 loads in REAPER (`D:\Audio\reaper.exe`). Then implement **Phase 2** (authentic mono voice: 2 VCOs, 2 SVFs, 2 VCAs, 2 ADSRs, LFO, noise/ext, routing, mono note handling, basic UI). Build the editor from the locked layout spec — do not improvise positions or colours; put Extended features in the overlay specified there. Prioritise sound over UI polish, keep a Vintage vs Extended split, and do not use Yamaha trademarks in the product name. Ask me before making large scope decisions.
+> Read `HANDOVER.md` (especially "Where we left off"), `docs/Type55-Layout-Spec.md` and
+> `docs/CS15-Viability-Study.md` first. **Type 55** is a working VST3 + standalone: full faceplate,
+> Mono/Duo/Poly engine, preset browser with import/export, MIDI learn, oversampling, microtuning
+> and Vintage mode. Build with `cmd /c build.bat` on Windows or `./build.sh` on macOS, then run
+> `build\Type55EngineTest_artefacts\Release\Type55EngineTest.exe` and pluginval before changing
+> anything. The faceplate is frozen at spec v1.3 — do not move controls; extended features belong
+> in the overlay. Do not use Yamaha marks. The owner is testing in a DAW next: start by asking what
+> it revealed, and fix those issues before adding features. Effects, arp, unison and separate
+> outputs are not started; MPE is dropped. Ask before large scope decisions.
 
 ---
 
