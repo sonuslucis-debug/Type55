@@ -28,20 +28,23 @@ The project is a git repository on `main`, with the private remote
 `sonuslucis-debug/Type55`. Build output, `external/` and the local reference photos are ignored
 (section 8.5).
 
-### Where we left off (2026-12-09)
+### Where we left off (2026-12-10)
 
-Working tree clean and pushed at `3b57cfd`.
+Working tree clean and pushed at `db42bcb`.
 
-- Phases 1 and 2a/2b are done: the plugin builds, loads, and plays. Full faceplate, keybed,
-  wheels, header with live VU meters, and the mono voice are in place.
-- CI exists (`.github/workflows/build.yml`). The Windows job builds and passes the engine smoke
-  test; the macOS job (universal, `macos-13`) was still queued when work paused — check the
-  Actions tab before trusting a Mac build.
-- The `EXTENDED` key is drawn but not wired. The overlay is not built.
-- Next step: the Extended overlay shell plus the controls whose DSP already exists, then the
-  small DSP additions (velocity, aftertouch, osc sync, cross-mod, sub). MPE, microtuning,
-  separate outputs and Duo/poly allocation are deliberately deferred.
-- The faceplate is still frozen at spec v1.0; nothing moved during Phase 2.
+- Phases 1 and 2 are done: the plugin builds, loads and plays. Full faceplate, keybed, wheels,
+  header with live VU meters, mono voice, and the Extended overlay.
+- Meters double as oscilloscopes (click to cycle VU / VCO 1-2 / VCF 1-2 / VCA 1-2).
+- The Extended dialog is 1040 x 650 with six working groups: VOICE, PERFORMANCE, OSC/FILTER,
+  ROUTING, KEYBED, QUALITY. Its controls all drive real DSP.
+- CI: Windows builds and passes the engine test; the macOS job is manual-only because runners
+  were never allocated for this repo. Build on the MacBook with `./build.sh`.
+- Not yet tested in Cubase on the MacBook. That is the next real-world check.
+- Deliberately deferred: Duo/poly/unison (the face `VOICE` switch is still inert), oversampling,
+  MPE, microtuning, preset browser/program window, MIDI learn, separate outputs.
+- The faceplate is frozen at spec v1.0; the overlay typography was enlarged without moving
+  anything on the face.
+- Next step: the program window as a preset browser, or Duo voice allocation.
 
 ---
 
