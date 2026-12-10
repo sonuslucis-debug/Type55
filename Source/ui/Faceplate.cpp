@@ -321,7 +321,7 @@ void Faceplate::paintHeader (juce::Graphics& g)
     const auto brandTop = faceY + 18.0f;
 
     g.setColour (Palette::legendMuted);
-    g.setFont (type55::ui::font (8.8f, true));
+    g.setFont (type55::ui::font (8.0f, true));
     g.drawText (utf8 ("STUDIO INSTRUMENT \xc2\xb7 1978"),
                 juce::Rectangle<float> (left, brandTop, 400.0f, 12.0f),
                 juce::Justification::centredLeft, false);
@@ -341,7 +341,7 @@ void Faceplate::paintHeader (juce::Graphics& g)
                 juce::Justification::centredLeft, false);
 
     g.setColour (Palette::sub);
-    g.setFont (type55::ui::font (9.2f));
+    g.setFont (type55::ui::font (8.5f));
     g.drawText ("TWO-CHANNEL ANALOGUE SYNTHESIZER",
                 juce::Rectangle<float> (left, wordTop + 60.0f, 400.0f, 12.0f),
                 juce::Justification::centredLeft, false);
@@ -357,7 +357,7 @@ void Faceplate::paintProgramWindow (juce::Graphics& g)
     const auto width = 190.0f;
 
     g.setColour (Palette::legendMuted);
-    g.setFont (type55::ui::font (6.9f, true));
+    g.setFont (type55::ui::font (6.2f, true));
     g.drawText ("PROGRAM", juce::Rectangle<float> (x, faceY + 24.0f, width, 10.0f),
                 juce::Justification::centred, false);
 
@@ -375,12 +375,12 @@ void Faceplate::paintProgramWindow (juce::Graphics& g)
     g.drawRoundedRectangle (window.reduced (2.5f), 1.5f, 1.0f);
 
     g.setColour (Palette::amber);
-    g.setFont (type55::ui::font (18.0f, true));
+    g.setFont (type55::ui::font (17.0f, true));
     g.drawText ("A01", window.withTrimmedTop (5.0f).withHeight (22.0f),
                 juce::Justification::centred, false);
 
     g.setColour (Palette::amber.withAlpha (0.75f));
-    g.setFont (type55::ui::font (7.3f, true));
+    g.setFont (type55::ui::font (6.8f, true));
     g.drawText ("INIT PATCH", window.withTrimmedTop (28.0f).withHeight (12.0f),
                 juce::Justification::centred, false);
 }
@@ -407,7 +407,7 @@ void Faceplate::paintUtility (juce::Graphics& g)
     g.fillEllipse (lamp.withSizeKeepingCentre (3.0f, 3.0f));
 
     g.setColour (Palette::legendMuted);
-    g.setFont (type55::ui::font (6.9f, true));
+    g.setFont (type55::ui::font (6.2f, true));
     g.drawText ("POWER", juce::Rectangle<float> (centreX - 30.0f, faceY + 46.0f, 60.0f, 10.0f),
                 juce::Justification::centred, false);
 }
@@ -435,11 +435,11 @@ void Faceplate::paintModelPlate (juce::Graphics& g)
     screw (plate.getRight() - 7.0f, plate.getY() + 7.0f);
 
     g.setColour (Palette::ink);
-    g.setFont (type55::ui::font (13.0f, true));
+    g.setFont (type55::ui::font (12.0f, true));
     g.drawText ("TYPE 55", plate.withTrimmedTop (9.0f).withHeight (16.0f),
                 juce::Justification::centred, false);
 
-    g.setFont (type55::ui::font (7.3f, true));
+    g.setFont (type55::ui::font (6.8f, true));
 
     const auto row = [&] (float offset, const juce::String& leftText, const juce::String& rightText)
     {
@@ -525,7 +525,7 @@ void Faceplate::paintWheels (juce::Graphics& g)
     }
 
     g.setColour (Palette::legendMuted);
-    g.setFont (type55::ui::font (7.0f, true));
+    g.setFont (type55::ui::font (6.5f, true));
 
     g.drawText ("PITCH", slots[1].withTop (slots[1].getBottom() + 2.0f).withHeight (10.0f),
                 juce::Justification::centred, false);

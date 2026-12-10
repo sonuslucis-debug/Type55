@@ -169,7 +169,7 @@ void MeterDisplay::drawLabel (juce::Graphics& g)
                                        : labelFor (mode);
 
     g.setColour (Palette::legendMuted);
-    g.setFont (type55::ui::font (7.6f, true));
+    g.setFont (type55::ui::font (7.0f, true));
     g.drawText (text, juce::Rectangle<float> (0.0f, faceHeight + 3.0f, widgetWidth, 10.0f),
                 juce::Justification::centred, false);
 }
@@ -215,7 +215,7 @@ void MeterDisplay::drawDial (juce::Graphics& g)
                                       : juce::String ((int) tick);
 
         g.setColour (Palette::meterInk.withAlpha (0.9f));
-        g.setFont (type55::ui::font (7.6f, true));
+        g.setFont (type55::ui::font (7.0f, true));
         g.drawText (text,
                     juce::Rectangle<float> (position.x - 14.0f, position.y - 5.0f, 28.0f, 10.0f),
                     juce::Justification::centred, false);

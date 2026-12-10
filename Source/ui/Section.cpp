@@ -10,8 +10,8 @@ namespace
     constexpr float padX = 9.0f;
     constexpr float slotHeight = 58.0f;
     constexpr float faderHeight = 158.0f;
-    constexpr float labelGap = 5.0f;
-    constexpr float labelHeight = 14.0f;
+    constexpr float labelGap = 7.0f;
+    constexpr float labelHeight = 12.0f;
     constexpr float tierGap = 22.0f;
     constexpr float faderColumnGap = 8.0f;
 
@@ -192,7 +192,7 @@ void Section::paint (juce::Graphics& g)
     const auto titleArea = juce::Rectangle<float> (padX + 9.0f, 12.0f,
                                                    width - padX * 3.0f, 20.0f);
 
-    g.setFont (type55::ui::font (15.0f, true));
+    g.setFont (type55::ui::font (13.0f, true));
 
     g.setColour (juce::Colours::white.withAlpha (0.8f));
     g.drawText (title, titleArea.translated (0.0f, 1.0f),
@@ -202,7 +202,7 @@ void Section::paint (juce::Graphics& g)
     g.drawText (title, titleArea, juce::Justification::centredLeft, false);
 
     g.setColour (accent);
-    g.setFont (type55::ui::font (11.0f, true));
+    g.setFont (type55::ui::font (10.0f, true));
     g.drawText (juce::String (number).paddedLeft ('0', 2),
                 juce::Rectangle<float> (width - padX - 40.0f, 13.0f, 40.0f, 18.0f),
                 juce::Justification::centredRight, false);
@@ -214,7 +214,7 @@ void Section::paint (juce::Graphics& g)
             continue;
 
         const auto twoLine = item.label.size() > 1;
-        const auto labelFont = type55::ui::font (twoLine ? 9.5f : 11.5f, true);
+        const auto labelFont = type55::ui::font (twoLine ? 9.0f : 10.0f, true);
 
         auto drawLegend = [&] (const juce::String& text, juce::Rectangle<float> area)
         {

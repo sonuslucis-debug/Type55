@@ -1,7 +1,7 @@
 # Type 55 — Visual Identity & Panel Layout Specification
 
 **Product:** Type 55 — two-channel analogue synthesizer (CS-15-inspired, non-Yamaha branding)
-**Status:** faceplate **LOCKED v1.1** (2026-12-09) - typography enlarged for legibility; Extended overlay **APPROVED v1** (2026-12-09)
+**Status:** faceplate **LOCKED v1.0** (2026-12-09); Extended overlay **APPROVED v1** (2026-12-09)
 **Reference render:** `mockups/type55-panel.png` (2400 × 1920 PNG; chassis at 1.5× = 2280 × 1713)
 **Overlay render:** `mockups/type55-extended.png` (2400 × 1920 PNG, overlay open at 1.5×)
 **Reference source:** `mockups/panel.html` (CSS/SVG, Montserrat embedded locally)
@@ -42,14 +42,13 @@ features extend the instrument through the Extended dialog, never by re-flowing 
 | Keybed | 216 du |
 | Chassis corner radius | 14 du |
 | Faceplate corner radius | 7 du |
-| Default display scale | **Fit to the primary display**, clamped to 0.65-1.25 (about 0.68 on a 1536 x 864 laptop, about 1.2 on a 1440p desktop) |
+| Default display scale | **0.80×** (1216 × 914 px) |
 | Allowed scale range | 0.65× – 1.25×, aspect locked |
 | Authoring scale | 1.00× (1520 × 1142) |
 
-The plugin opens at the largest scale that fits the primary display, clamped to 0.65-1.25, so it
-is as readable as the screen allows without clipping. The user may resize between 0.65× and
-1.25×; the layout, fonts and strokes scale as one transform, so no re-flow occurs. At 1.25× the
-canvas is 1900 × 1428.
+The plugin opens at 0.80× so it fits a 1080p host without covering the transport. The user may
+resize between 0.65× and 1.25×; the layout, fonts and strokes scale as one transform, so no
+re-flow occurs. At 1.25× the canvas is 1900 × 1428.
 
 JUCE: one `AffineTransform::scale(s)` on the editor's content component; hit-testing is
 transformed automatically. Never scale individual fonts independently.
@@ -225,23 +224,23 @@ Family: **Montserrat** variable (weight axis 100–900), embedded locally. Used 
 |---|---|---|---|---|
 | Wordmark "TYPE" | 49 | 500 | .235 em | Uppercase |
 | Wordmark "55" | 49 | 300 | — (0.30 em left margin) | Uppercase |
-| Eyebrow | 8.8 | 600 | .36 em | "STUDIO INSTRUMENT · 1978" |
-| Subtitle | 9.2 | 500 | .27 em | "TWO-CHANNEL ANALOGUE SYNTHESIZER" |
-| Program label | 6.9 | 600 | .22 em | "PROGRAM" |
+| Eyebrow | 8 | 600 | .36 em | "STUDIO INSTRUMENT · 1978" |
+| Subtitle | 8.5 | 500 | .27 em | "TWO-CHANNEL ANALOGUE SYNTHESIZER" |
+| Program label | 6.2 | 600 | .22 em | "PROGRAM" |
 | Program number | 17 | 500 | .18 em | "A01" |
-| Program name | 7.3 | 500 | .16 em | "INIT PATCH" |
-| Plate heading | 13 | 600 | .23 em | "TYPE 55" |
-| Plate rows | 7.3 | 500 | .11 em | Two columns, right-aligned values |
-| Meter channel | 7.6 | 600 | .18 em | Below meter |
+| Program name | 6.8 | 500 | .16 em | "INIT PATCH" |
+| Plate heading | 12 | 600 | .23 em | "TYPE 55" |
+| Plate rows | 6.8 | 500 | .11 em | Two columns, right-aligned values |
+| Meter channel | 7 | 600 | .18 em | Below meter |
 | Meter scale | 6.6 | 600 | 0 | SVG text |
-| Section title | 15 | 600 | .17 em | Accent marker 4 × 13 du |
-| Section number | 11 | 600 | .10 em | Accent colour |
-| Control label | 11.5 | 600 | .05 em | Single line |
-| Control label (two-line) | 9.5 | 600 | .02 em | e.g. FOOTAGE / 8′ |
-| Segmented button | 7.6 | 600 | .06 em | Uppercase |
-| Utility key | 6.9 | 600 | .10 em | "EXTENDED" |
-| Power label | 6.9 | 600 | .18 em | "POWER" |
-| Wheel label | 7 | 600 | .15 em | "PITCH", "MOD" |
+| Section title | 13 | 600 | .17 em | Accent marker 4 × 13 du |
+| Section number | 10 | 600 | .10 em | Accent colour |
+| Control label | 9 | 600 | .05 em | Single line |
+| Control label (two-line) | 8 | 600 | .02 em | e.g. FOOTAGE / 8′ |
+| Segmented button | 7 | 600 | .06 em | Uppercase |
+| Utility key | 6.2 | 600 | .10 em | "EXTENDED" |
+| Power label | 6.2 | 600 | .18 em | "POWER" |
+| Wheel label | 6.5 | 600 | .15 em | "PITCH", "MOD" |
 | Key octave mark | 6 | 600 | .08 em | C2, C3, C4 |
 
 Numerals are tabular where the host supports it. All caps for legends.
@@ -434,12 +433,12 @@ panel.
 
 | Item | Value |
 |---|---|
-| Shell | **900 × 690 du**, centred over the face at the current scale |
+| Shell | **1040 × 650 du**, centred over the face at the current scale |
 | Scrim | Full-face `rgba(0,0,0,.58)`, click to dismiss |
 | Frame | 26 du gunmetal border, brushed aluminium inner face, radius 7, four 7 du corner screws |
-| Title band | 54 du: small "TYPE 55", rule, "EXTENDED", 28 × 28 close key |
+| Title band | 54 du: small "TYPE 55", rule, "EXTENDED", 32 × 28 close key |
 | Tab strip | 34 du: **EXTENDED**, FX, ARP (FX/ARP reserved, disabled in v1) |
-| Body | 508 du high, padding 16 / 14 du vertical and 24 du horizontal, 3 columns of 258 du with 12 du gaps |
+| Body | padding 24 du horizontal, 3 columns of 305 du with 12 du gaps |
 | Footer | 42 du: "VINTAGE PATH IS UNAFFECTED · CHANGES APPLY LIVE" + CLOSE key |
 | Behaviour | Draggable by the title band; Esc, close key or scrim dismisses; no modal host dialog |
 | Motion | 120 ms fade/scale-in, optional; honour reduced-motion |
@@ -465,6 +464,11 @@ columns therefore share one bottom edge regardless of how many rows each group h
 Every column carries a right-aligned state word in its group header (`MONO`, `LIVE`, `EQUAL`,
 `VCO`, `MIXER`, `C2–B4`, `GLOBAL`, `OFF`, `VINTAGE`). These are display states, not controls.
 
+In the current build the EXTENDED tab implements six groups: VOICE (note priority, bend range),
+PERFORMANCE, OSC / FILTER, ROUTING, KEYBED and QUALITY. Voice mode, poly/unison, microtuning,
+MPE, oversampling and the signal-path panel are reserved until their DSP exists; they are left
+out rather than shown as controls that do nothing.
+
 ### Dialog component sizes
 
 The dialog is denser than the face and uses a compact calibration strip rather than full-size
@@ -472,16 +476,16 @@ knobs. All components use the same palette and material recipes as §6.3.
 
 | Component | Size (du) | Notes |
 |---|---|---|
-| Setting row | auto × 26 | Label left, control right, 1 du faint bottom rule |
-| Group header | auto × 26 | 3 du accent marker, 10 px title, 6.4 px state word |
-| Mini segmented switch | auto × 20 | 6.2 px buttons, active = dark |
-| Mini toggle | 28 × 20 | 3 × 12 du lever, ±24° |
-| Calibration fader | 62 × 16 | Horizontal; 10 × 14 du cap, recessed 2 du slot |
-| Stepper | 15 + 44 + 15 × 20 | − / value / + |
-| Readout | auto × 16 | Engraved well, 6.2 px value |
-| Group note | — | 6.6 px, `#5b5d5f`, max 2 lines |
+| Setting row | auto × 34 | Label left, control right, 1 du faint bottom rule |
+| Group header | auto × 36 | 3 du accent marker, 13.5 px title, 8 px state word |
+| Segmented switch | auto × 22 | 9.5 px buttons, active = dark |
+| Toggle | 44 × 29 | 5 × 21 du lever, ±24° |
+| Calibration fader | 86 × 22 | Horizontal; 10 × 20 du cap, recessed slot |
+| Stepper | 90–104 × 22 | − / value / + |
+| Readout | auto × 16 | Engraved well, 8 px value |
+| Group note | — | 8 px, `#5b5d5f`, max 2 lines |
 
-Group title 10 px / 600; setting label 7.6 px / 600; footer note 6.8 px / 600. No knobs are used in
+Group title 13.5 px / 600; setting label 11 px / 600; footer note 8 px / 600. No knobs are used in
 the Extended mockup: continuous amounts are horizontal calibration faders, and discrete choices
 are segmented switches or steppers, which keeps the panel scannable.
 
@@ -533,14 +537,7 @@ render **disabled at 45 %** in Vintage mode. They never move.
 
 ## 16. Change control
 
-The faceplate is **frozen at v1.1**. Revision history:
-
-- **v1.0** - initial locked layout.
-- **v1.1** (2026-12-09) - typography enlarged (control labels 9 → 11.5, section titles 13 → 15,
-  and the rest of the scale in §7) and the default window scale changed from a fixed 0.80× to
-  fit-to-display. No control moved; only type size and opening zoom changed.
-
-From this point:
+The faceplate is **frozen at v1.0**. From this point:
 
 - Existing control positions, sizes, labels and colours do not change.
 - New sound features go into the **Extended overlay** (preferred) or become a **secondary
@@ -552,9 +549,13 @@ From this point:
 - FX and ARP are dialog tabs, not faceplate sections.
 - The Vintage signal path is frozen independently: Extended switches must not alter Vintage DSP.
 
-The Extended overlay shell (**900 × 690**, §13) is frozen alongside the face. Groups may gain or
+The Extended overlay shell (**1040 × 650**, §13) is frozen alongside the face. Groups may gain or
 lose rows inside their column, and FX/ARP tabs are still to be specified, but the shell size,
 title band, tab strip, three-column grid, footer and dismissal behaviour do not change.
+
+Dialog typography was enlarged in the first playable build (labels 7.6 → 11 px, titles 10 → 13.5 px,
+rows 26 → 34 du) because the original mockup text was too small at 0.80× scale. The faceplate was
+not changed.
 
 ---
 

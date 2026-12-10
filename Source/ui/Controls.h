@@ -33,7 +33,7 @@ class ParamChoice final : public juce::Component
 {
 public:
     ParamChoice (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID,
-                 const juce::StringArray& choicesToUse);
+                 const juce::StringArray& choicesToUse, float textScale = 1.0f);
 
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
@@ -44,6 +44,7 @@ private:
     juce::StringArray choices;
     juce::ParameterAttachment attachment;
     int currentIndex = 0;
+    float textScale = 1.0f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamChoice)
 };
@@ -51,7 +52,8 @@ private:
 class ParamToggle final : public juce::Component
 {
 public:
-    ParamToggle (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID);
+    ParamToggle (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID,
+                 float artScale = 1.0f);
 
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
@@ -59,6 +61,7 @@ public:
 private:
     juce::ParameterAttachment attachment;
     bool isOn = false;
+    float scale = 1.0f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamToggle)
 };

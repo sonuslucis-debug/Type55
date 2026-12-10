@@ -6,14 +6,14 @@
 
 namespace
 {
-    constexpr float dialogWidth = 900.0f;
-    constexpr float dialogHeight = 690.0f;
+    constexpr float dialogWidth = 1040.0f;
+    constexpr float dialogHeight = 650.0f;
     constexpr float frame = 26.0f;
     constexpr float titleHeight = 54.0f;
     constexpr float tabHeight = 34.0f;
     constexpr float footerHeight = 42.0f;
-    constexpr float rowHeight = 30.0f;
-    constexpr float headerHeight = 30.0f;
+    constexpr float rowHeight = 34.0f;
+    constexpr float headerHeight = 36.0f;
     constexpr float groupGap = 12.0f;
 
     juce::String utf8 (const char* text)
@@ -74,7 +74,7 @@ void OverlayGroup::paint (juce::Graphics& g)
     g.setColour (accent.withAlpha (0.9f));
     g.fillRect (10.0f, 9.0f, 3.0f, 10.0f);
 
-    g.setFont (type55::ui::font (11.5f, true));
+    g.setFont (type55::ui::font (13.5f, true));
 
     g.setColour (juce::Colours::white.withAlpha (0.8f));
     g.drawText (title, juce::Rectangle<float> (17.0f, 6.0f, bounds.getWidth() - 80.0f, 16.0f)
@@ -88,13 +88,13 @@ void OverlayGroup::paint (juce::Graphics& g)
     if (state.isNotEmpty())
     {
         g.setColour (accent);
-        g.setFont (type55::ui::font (7.6f, true));
+        g.setFont (type55::ui::font (8.0f, true));
         g.drawText (state, juce::Rectangle<float> (bounds.getWidth() - 90.0f, 7.0f, 78.0f, 12.0f),
                     juce::Justification::centredRight, false);
     }
 
     // Row separators and labels
-    g.setFont (type55::ui::font (9.0f, true));
+    g.setFont (type55::ui::font (11.0f, true));
 
     for (size_t i = 0; i < rows.size(); ++i)
     {
@@ -131,48 +131,48 @@ ExtendedOverlay::ExtendedOverlay (Type55AudioProcessor& processorToUse)
     {
         auto* voice = addGroup ("VOICE", Palette::accentPerf, "MONO");
         voice->addRow ("NOTE PRIORITY",
-                       new ParamChoice (state, "global_notePriority", { "LAST", "LOW", "HIGH" }), 96);
-        voice->addRow ("BEND RANGE", new ParamStepper (state, "global_pitchBendRange"), 72);
+                       new ParamChoice (state, "global_notePriority", { "LAST", "LOW", "HIGH" }, 1.35f), 120);
+        voice->addRow ("BEND RANGE", new ParamStepper (state, "global_pitchBendRange"), 90);
 
         auto* performance = addGroup ("PERFORMANCE", Palette::accentPerf, "LIVE");
         performance->addRow (utf8 ("VELOCITY \xe2\x86\x92 VCA"),
-                             new ParamSliderH (state, "perf_velocityToVca"), 62);
+                             new ParamSliderH (state, "perf_velocityToVca"), 86);
         performance->addRow (utf8 ("VELOCITY \xe2\x86\x92 VCF"),
-                             new ParamSliderH (state, "perf_velocityToVcf"), 62);
+                             new ParamSliderH (state, "perf_velocityToVcf"), 86);
         performance->addRow (utf8 ("AFTERTOUCH \xe2\x86\x92 VCF"),
-                             new ParamSliderH (state, "perf_aftertouchToVcf"), 62);
+                             new ParamSliderH (state, "perf_aftertouchToVcf"), 86);
         performance->addRow (utf8 ("AFTERTOUCH \xe2\x86\x92 LFO"),
-                             new ParamSliderH (state, "perf_aftertouchToLfo"), 62);
-        performance->addRow ("DRIFT", new ParamSliderH (state, "global_drift"), 62);
-        performance->addRow ("VARIANCE", new ParamSliderH (state, "global_variance"), 62);
+                             new ParamSliderH (state, "perf_aftertouchToLfo"), 86);
+        performance->addRow ("DRIFT", new ParamSliderH (state, "global_drift"), 86);
+        performance->addRow ("VARIANCE", new ParamSliderH (state, "global_variance"), 86);
     }
 
     // Column 2
     {
         auto* osc = addGroup ("OSC / FILTER", Palette::accentVcf, "VCO");
-        osc->addRow ("KEY TRACK VCF 1", new ParamSliderH (state, "vcf1_keyTrack"), 62);
-        osc->addRow ("KEY TRACK VCF 2", new ParamSliderH (state, "vcf2_keyTrack"), 62);
-        osc->addRow ("FILTER FM", new ParamSliderH (state, "vcf_filterFm"), 62);
-        osc->addRow ("OSC SYNC", new ParamToggle (state, "osc_sync"), 34);
-        osc->addRow ("CROSS-MOD", new ParamSliderH (state, "osc_crossMod"), 62);
-        osc->addRow ("SUB LEVEL", new ParamSliderH (state, "osc_subLevel"), 62);
+        osc->addRow ("KEY TRACK VCF 1", new ParamSliderH (state, "vcf1_keyTrack"), 86);
+        osc->addRow ("KEY TRACK VCF 2", new ParamSliderH (state, "vcf2_keyTrack"), 86);
+        osc->addRow ("FILTER FM", new ParamSliderH (state, "vcf_filterFm"), 86);
+        osc->addRow ("OSC SYNC", new ParamToggle (state, "osc_sync", 1.3f), 50);
+        osc->addRow ("CROSS-MOD", new ParamSliderH (state, "osc_crossMod"), 86);
+        osc->addRow ("SUB LEVEL", new ParamSliderH (state, "osc_subLevel"), 86);
 
         auto* routing = addGroup ("ROUTING", Palette::accentMixer, "MIXER");
         routing->addRow (utf8 ("NOISE \xe2\x86\x92 VCF 2"),
-                         new ParamSliderH (state, "mix_noiseToVcf2"), 62);
+                         new ParamSliderH (state, "mix_noiseToVcf2"), 86);
     }
 
     // Column 3
     {
         auto* keybed = addGroup ("KEYBED", Palette::accentEg, "C2 - B4");
-        keybed->addRow ("OCTAVE SHIFT", new ParamStepper (state, "global_octaveShift"), 72);
-        keybed->addRow ("TRANSPOSE", new ParamStepper (state, "global_transpose"), 80);
+        keybed->addRow ("OCTAVE SHIFT", new ParamStepper (state, "global_octaveShift"), 90);
+        keybed->addRow ("TRANSPOSE", new ParamStepper (state, "global_transpose"), 96);
         keybed->addRow ("VELOCITY CURVE",
-                        new ParamChoice (state, "perf_velocityCurve", { "LIN", "SOFT", "HARD" }), 96);
+                        new ParamChoice (state, "perf_velocityCurve", { "LIN", "SOFT", "HARD" }, 1.35f), 130);
 
         auto* quality = addGroup ("QUALITY", Palette::accentVca, "GLOBAL");
         quality->addRow ("MIDI CHANNEL",
-                         new ParamStepper (state, "global_midiChannel", true), 80);
+                         new ParamStepper (state, "global_midiChannel", true), 104);
     }
 
     addAndMakeVisible (closeKey);
@@ -299,7 +299,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
     const auto titleArea = face.withHeight (titleHeight);
 
     g.setColour (Palette::ink);
-    g.setFont (type55::ui::font (14.0f, true));
+    g.setFont (type55::ui::font (16.0f, true));
     g.drawText ("TYPE 55", titleArea.withTrimmedLeft (22.0f).withWidth (110.0f),
                 juce::Justification::centredLeft, false);
 
@@ -307,7 +307,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
     g.fillRect (face.getX() + 136.0f, face.getY() + 19.0f, 1.0f, 16.0f);
 
     g.setColour (Palette::title);
-    g.setFont (type55::ui::font (11.0f, true));
+    g.setFont (type55::ui::font (12.5f, true));
     g.drawText ("EXTENDED", titleArea.withTrimmedLeft (152.0f).withWidth (160.0f),
                 juce::Justification::centredLeft, false);
 
@@ -316,7 +316,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
 
     // Tabs
     const auto tabY = face.getY() + titleHeight + 7.0f;
-    const auto tab = juce::Rectangle<float> (face.getX() + 24.0f, tabY, 74.0f, 20.0f);
+    const auto tab = juce::Rectangle<float> (face.getX() + 24.0f, tabY, 86.0f, 22.0f);
 
     auto drawTab = [&] (juce::Rectangle<float> bounds, const juce::String& text, bool active)
     {
@@ -333,7 +333,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
             g.setColour (juce::Colour (0xff6b6d6f).withAlpha (0.7f));
         }
 
-        g.setFont (type55::ui::font (7.6f, true));
+        g.setFont (type55::ui::font (8.5f, true));
         g.drawText (text, bounds, juce::Justification::centred, false);
     };
 
@@ -342,7 +342,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
     drawTab (tab.translated ((tab.getWidth() + 4.0f) * 2.0f, 0.0f), "ARP", false);
 
     g.setColour (Palette::legendMuted.withAlpha (0.8f));
-    g.setFont (type55::ui::font (7.6f, true));
+    g.setFont (type55::ui::font (8.5f, true));
     g.drawText ("VINTAGE CONTROLS UNCHANGED",
                 juce::Rectangle<float> (face.getRight() - 260.0f, tabY, 236.0f, 20.0f),
                 juce::Justification::centredRight, false);
@@ -355,7 +355,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
     g.drawHorizontalLine ((int) (face.getBottom() - footerHeight), face.getX(), face.getRight());
 
     g.setColour (Palette::legendMuted);
-    g.setFont (type55::ui::font (7.3f, true));
+    g.setFont (type55::ui::font (8.0f, true));
     g.drawText (utf8 ("VINTAGE PATH IS UNAFFECTED \xc2\xb7 CHANGES APPLY LIVE"),
                 juce::Rectangle<float> (face.getX() + 24.0f, face.getBottom() - 34.0f,
                                         face.getWidth() - 140.0f, 20.0f),
