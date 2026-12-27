@@ -9,10 +9,10 @@ namespace
     constexpr float headerHeight = 40.0f;
     constexpr float padX = 9.0f;
     constexpr float slotHeight = 58.0f;
-    constexpr float faderHeight = 158.0f;
-    constexpr float labelGap = 7.0f;
-    constexpr float labelHeight = 12.0f;
-    constexpr float tierGap = 22.0f;
+    constexpr float faderHeight = 150.0f;
+    constexpr float labelGap = 5.0f;
+    constexpr float labelHeight = 24.0f;
+    constexpr float tierGap = 10.0f;
     constexpr float faderColumnGap = 8.0f;
 
     float tierTop (int tier)
@@ -54,7 +54,7 @@ void Section::addKnob (int col, int tier, const juce::String& parameterID, const
     components.add (knob);
     addAndMakeVisible (knob);
 
-    items.push_back ({ Kind::knob, col, tier, knob, { label }, {}, extendedControl });
+    items.push_back ({ Kind::knob, col, tier, knob, { label }, {}, {}, 0.0f, extendedControl });
     resized();
 }
 
@@ -66,7 +66,7 @@ void Section::addFader (int col, const juce::String& parameterID, const juce::St
     components.add (fader);
     addAndMakeVisible (fader);
 
-    items.push_back ({ Kind::fader, col, 1, fader, label, {}, extendedControl });
+    items.push_back ({ Kind::fader, col, 1, fader, label, {}, {}, 0.0f, extendedControl });
     resized();
 }
 
@@ -78,19 +78,33 @@ void Section::addChoice (int col, int tier, const juce::String& parameterID,
     components.add (choice);
     addAndMakeVisible (choice);
 
-    items.push_back ({ Kind::choice, col, tier, choice, label, {}, extendedControl });
+    items.push_back ({ Kind::choice, col, tier, choice, label, {}, {}, 0.0f, extendedControl });
     resized();
 }
 
 void Section::addToggle (int col, int tier, const juce::String& parameterID, const juce::String& label,
-                         bool extendedControl)
+                         bool extendedControl, const juce::String& offLabel)
 {
-    auto* toggle = new ParamToggle (state, parameterID, midiLearn);
+    auto* toggle = new ParamToggle (state, parameterID, midiLearn, 1.0f, [this] { repaint(); });
     components.add (toggle);
     addAndMakeVisible (toggle);
 
-    items.push_back ({ Kind::toggle, col, tier, toggle, { label }, {}, extendedControl });
+    items.push_back ({ Kind::toggle, col, tier, toggle, { label }, offLabel, {}, 0.0f, extendedControl });
     resized();
+}
+
+void Section::setControlXOffset (int col, int tier, float offset)
+{
+    for (auto& item : items)
+    {
+        if (item.col == col && item.tier == tier)
+        {
+            item.xOffset = offset;
+            resized();
+            repaint();
+            return;
+        }
+    }
 }
 
 void Section::setExtendedControlsEnabled (bool enabled)
@@ -115,7 +129,7 @@ void Section::resized()
 
     for (auto& item : items)
     {
-        const auto cellX = padX + cellWidth * (float) item.col;
+        const auto cellX = padX + cellWidth * (float) item.col + item.xOffset;
         const auto top = tierTop (item.tier);
 
         switch (item.kind)
@@ -159,13 +173,9 @@ void Section::resized()
 
             case Kind::choice:
             {
-                const auto* choice = static_cast<const ParamChoice*> (item.component);
-                const auto width = juce::jmin (cellWidth - 8.0f,
-                                               26.0f * (float) choice->getSegmentCount() + 8.0f);
-
-                item.component->setBounds (juce::Rectangle<float> (width, 20.0f)
+                item.component->setBounds (juce::Rectangle<float> (cellWidth - 8.0f, 26.0f)
                                                .withCentre ({ cellX + cellWidth * 0.5f,
-                                                              top + 19.0f })
+                                                              top + 25.0f })
                                                .toNearestInt());
                 item.labelBounds = juce::Rectangle<float> (cellX, top + slotHeight + labelGap,
                                                            cellWidth, labelHeight)
@@ -234,11 +244,12 @@ void Section::paint (juce::Graphics& g)
             continue;
 
         const auto twoLine = item.label.size() > 1;
-        const auto labelFont = type55::ui::font (twoLine ? 9.0f : 10.0f, true);
+        const auto labelFont = type55::ui::font (twoLine ? 18.0f : 20.0f, true);
 
         auto drawLegend = [&] (const juce::String& text, juce::Rectangle<float> area)
         {
-            g.setFont (labelFont);
+            g.setFont (type55::ui::fittedFont (labelFont, text,
+                                               juce::jmax (1.0f, area.getWidth() - 4.0f)));
 
             g.setColour (juce::Colours::white.withAlpha (0.8f));
             g.drawText (text, area.translated (0.0f, 1.0f),
@@ -248,7 +259,13 @@ void Section::paint (juce::Graphics& g)
             g.drawText (text, area, juce::Justification::centredTop, false);
         };
 
-        if (! twoLine)
+        if (item.kind == Kind::toggle && item.component != nullptr
+            && ! static_cast<const ParamToggle*> (item.component)->isOn()
+            && item.offLabel.isNotEmpty())
+        {
+            drawLegend (item.offLabel, item.labelBounds.toFloat());
+        }
+        else if (! twoLine)
         {
             drawLegend (item.label[0], item.labelBounds.toFloat());
         }

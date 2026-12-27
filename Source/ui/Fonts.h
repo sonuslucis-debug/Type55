@@ -31,4 +31,17 @@ inline float textWidth (const juce::Font& typeface, const juce::String& text)
     return arrangement.getBoundingBox (0, -1, true).getWidth();
 }
 
+/*  Keeps the full font height while condensing the glyphs slightly if a label
+    would otherwise be clipped by a narrow switch segment or button. */
+inline juce::Font fittedFont (const juce::Font& font, const juce::String& text,
+                              float maxWidth, float minHorizontalScale = 0.72f)
+{
+    const auto naturalWidth = textWidth (font, text);
+
+    if (naturalWidth <= maxWidth || naturalWidth <= 0.0f)
+        return font;
+
+    return font.withHorizontalScale (juce::jmax (minHorizontalScale, maxWidth / naturalWidth));
+}
+
 } // namespace type55::ui

@@ -1,7 +1,7 @@
 # Type 55 — Visual Identity & Panel Layout Specification
 
 **Product:** Type 55 — two-channel analogue synthesizer (CS-15-inspired, non-Yamaha branding)
-**Status:** faceplate **LOCKED v1.3** (2026-12-10) — POLY switch position and preset step keys; Extended overlay **APPROVED v1** (2026-12-09)
+**Status:** faceplate **LOCKED v1.4** (2026-12-27) — enlarged control/button legends, state-aware toggle legends, stacked EG RANGE/BEND and VCA 1 / VCA 2 meter defaults; Extended overlay **APPROVED v1** (2026-12-09)
 **Reference render:** `mockups/type55-panel.png` (2400 × 1920 PNG; chassis at 1.5× = 2280 × 1713)
 **Overlay render:** `mockups/type55-extended.png` (2400 × 1920 PNG, overlay open at 1.5×)
 **Reference source:** `mockups/panel.html` (CSS/SVG, Montserrat embedded locally)
@@ -235,15 +235,21 @@ Family: **Montserrat** variable (weight axis 100–900), embedded locally. Used 
 | Meter scale | 6.6 | 600 | 0 | SVG text |
 | Section title | 13 | 600 | .17 em | Accent marker 4 × 13 du |
 | Section number | 10 | 600 | .10 em | Accent colour |
-| Control label | 9 | 600 | .05 em | Single line |
-| Control label (two-line) | 8 | 600 | .02 em | e.g. FOOTAGE / 8′ |
-| Segmented button | 7 | 600 | .06 em | Uppercase |
-| Utility key | 6.2 | 600 | .10 em | "EXTENDED" |
+| Control label | 20 | 600 | .05 em | Single line; state-aware on ON/OFF, SYNC/FREE and RETRIG/OFF toggles |
+| Control label (two-line) | 18 | 600 | .02 em | e.g. NOISE / EXT IN, VCO 1 / VCF 1 |
+| Segmented button | 12 | 600 | .06 em | Uppercase |
+| Utility key | 12 | 600 | .10 em | "EXTENDED", preset step keys, overlay keys |
+| Stepper value | 13.5 | 600 | — | Extended dialog steppers |
 | Power label | 6.2 | 600 | .18 em | "POWER" |
 | Wheel label | 6.5 | 600 | .15 em | "PITCH", "MOD" |
 | Key octave mark | 6 | 600 | .08 em | C2, C3, C4 |
 
 Numerals are tabular where the host supports it. All caps for legends.
+
+v1.4 legibility pass: control legends doubled (9/8 → 20/18 du), segmented switch values 7 → 12 du,
+utility keys 6.2 → 12 du, and overlay/stepper button text enlarged to 12–14 du. Where a legend or
+segment would exceed its cell, the glyphs condense horizontally (minimum 0.72× for legends,
+0.55× for segments) rather than shrinking vertically, so the enlarged height is preserved.
 
 ---
 
@@ -251,16 +257,16 @@ Numerals are tabular where the host supports it. All caps for legends.
 
 | Control | Dimensions (du) | Notes |
 |---|---|---|
-| Knob column | cell width × 77 | 58 slot + 7 + 12 label |
+| Knob column | cell width × 97 | 58 slot + 5 + 24 label; 10 du tier gap |
 | Knob wrap | 58 × 58 | 11 tick marks from −135° to +135°, 27° spacing, radius 25 |
 | Knob body | 42 × 42 | Knurled ring from 61–100 % radius |
 | Knob pointer | 2 × 16 | Cream, rotates −135°…+135° |
-| Fader column | cell × 177 | 158 slot + 7 + 12 label |
-| Fader wrap | 38 × 158 | Vertical travel 127 |
+| Fader column | cell × 179 | 150 slot + 5 + 48 two-line label |
+| Fader wrap | 38 × 150 | Vertical travel scaled to slot |
 | Fader track | 16 wide | Recessed metal channel |
 | Fader cap | 32 × 17 | Centre index line |
 | Fader ticks | 5 pairs | Both sides of the track |
-| Segmented switch | auto × 20 | 2–3 positions; active = dark |
+| Segmented switch | auto × 26 | 2–6 positions; active = dark |
 | Toggle | 34 × 26 | Bat lever 4 × 16 at ±24° |
 | Readout | — | Not used on the face; values live in labels |
 | Utility key | 62 × 17 | "EXTENDED" |
@@ -318,9 +324,10 @@ Level fader: **LEVEL** (F).
 
 ### Row 3
 
-**08 EG 1** — six equal columns
+**08 EG 1** — four fader columns plus a centred stacked pair
 
-`A`, `D`, `S`, `R` (F); `RANGE` (S2: ×1/×5); `BEND` (K).
+`A`, `D`, `S`, `R` (F) in cols 1–4; `RANGE` (S2: ×1/×5) in tier 1 above `BEND` (K) in tier 2,
+centred as a pair across the remaining right-hand space with one legend under each control.
 
 **09 EG 2** — identical structure.
 
@@ -366,7 +373,7 @@ Height 136 du; horizontal padding 30 du; fixed-width zones distributed with `spa
 |---|---|---|---|
 | Brand | 30 | 400 | Eyebrow, TYPE 55 wordmark, subtitle |
 | Program / browser | 452 | 190 | "PROGRAM" label, dark window `A01 / INIT PATCH`; becomes the preset browser. Two 24 × 18 step keys (‹ ›) sit beneath it at x 520 / 550, y 92 |
-| Meters | 664 | 430 | Two 206 × 88 VU meters, 18 du gap, channel labels below |
+| Meters | 664 | 430 | Two 206 × 88 VU meters, 18 du gap, source labels below; default VCA 1 (left) and VCA 2 (right) |
 | Utility | 1117 | 64 | POWER lamp + label, `EXTENDED` key (62 × 17) |
 | Model plate | 1203 | 235 | TYPE 55, ANALOGUE SYNTHESIZER / MODEL 55, SERIAL No. 0055 / 50-60 Hz, STUDIO INSTRUMENT / 30 W |
 
@@ -396,11 +403,12 @@ geometry.
 | Red zone | 0 … +3, 4 du stroke |
 | Needle | Pivot to R−4, clipped to the face rectangle; only the visible portion is drawn |
 | Face style | Radial cream backlight, edge vignette, diagonal glass sheen |
-| Channel label | 7 px below the widget, e.g. CHANNEL 1 |
+| Channel label | 7 px below the widget; `CHANNEL 1` / `CHANNEL 2` in VU mode, or the active tap name |
+| Default source | Left meter: `VCA 1`; right meter: `VCA 2` (scope mode) |
 
 Ballistics: RMS with ~10 ms attack and ~300 ms release; the needle shows programme level, not
 instant peaks. Values −6 and −4 are only display values in the mockup; the plugin drives them
-from audio.
+from audio. Clicking a meter cycles its source independently; see §14.
 
 ---
 
@@ -503,6 +511,8 @@ FX and ARP tabs keep the same shell and are not specified until those features a
 | Fader drag | Vertical; Shift = fine; double-click reset |
 | Segmented switch | Click a position; clicking the active position does nothing |
 | Toggle | Click to flip; 24° lever travel |
+| Toggle legend | Follows switch state: `ON` / `OFF` (VCO, VCF, VCA), `SYNC` / `FREE` (LFO SYNC), `RETRIG` / `OFF` (LFO RETRIG) |
+| Meter click | Cycle source: VU → VCO 1 → VCO 2 → VCF 1 → VCF 2 → VCA 1 → VCA 2 → VU; defaults are VCA 1 (left) and VCA 2 (right) |
 | Hover | Bezel/pointer brighten 6 %; no layout movement |
 | Focus | 1 du oxblood focus ring, keyboard-operable |
 | Tooltip | Parameter name + formatted value after 600 ms |
@@ -544,7 +554,7 @@ changes, and stay available in Vintage.
 
 ## 16. Change control
 
-The faceplate is **frozen at v1.2**. Revision history:
+The faceplate is **frozen at v1.4**. Revision history:
 
 - **v1.0** - initial locked layout.
 - **v1.1** (2026-12-09) - Extended dialog typography and shell enlarged (1040 × 720). The
@@ -553,6 +563,11 @@ The faceplate is **frozen at v1.2**. Revision history:
   moved or changed size.
 - **v1.3** (2026-12-10) - two 24 × 18 preset-step keys (‹ ›) sit beneath the program window at
   x 520 and 550, y 92. Nothing else moved.
+- **v1.4** (2026-12-27) - legibility and monitoring pass: control legends doubled (9/8 → 20/18 du),
+  segmented switch values 7 → 12 du, utility keys 6.2 → 12 du, steppers and overlay button text
+  enlarged (12–14 du); ON/OFF, SYNC/FREE and RETRIG/OFF toggle legends now reflect switch state;
+  EG 1 / EG 2 stack `RANGE` above `BEND` in one centred column; meters default to `VCA 1` (left)
+  and `VCA 2` (right). No section rectangles changed.
 From this point:
 
 - Existing control positions, sizes, labels and colours do not change.
@@ -560,8 +575,7 @@ From this point:
   legend** on an existing control (Shift), printed in 6 px at `#6b6d6f` inside the existing
   label area.
 - No new knob, fader, switch or section is added to the face.
-- Any exception requires a spec revision (v1.1) and a fresh render; the revision is recorded at
-  the top of this file.
+- Any exception requires a new v1.x spec revision; the revision is recorded at the top of this file.
 - FX and ARP are dialog tabs, not faceplate sections.
 - The Vintage signal path is frozen independently: Extended switches must not alter Vintage DSP.
 

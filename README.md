@@ -3,9 +3,9 @@
 A personal VST3 + standalone two-channel analogue synthesizer, inspired by the Yamaha CS-15.
 Not affiliated with or endorsed by Yamaha. See `HANDOVER.md` §11 for the naming and legal notes.
 
-**Status:** Phase 2 in progress — the full faceplate and mono voice are playable; the header chrome
-(meters, program window, EXTENDED key) is still to come. The faceplate and Extended overlay are
-specified in `docs/Type55-Layout-Spec.md`.
+**Status:** v0.2.0 — playable in Cubase (VST3) with full faceplate, header (VCA-scope meters,
+preset browser, EXTENDED key), Extended overlay and Mono/Duo/Poly engine. The faceplate and
+Extended overlay are specified in `docs/Type55-Layout-Spec.md`; see `CHANGELOG.md` for releases.
 
 Builds on **Windows** (MSVC) and **macOS** (VST3 + AU + standalone), from the same source.
 

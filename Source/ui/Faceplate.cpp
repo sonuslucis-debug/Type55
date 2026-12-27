@@ -32,8 +32,8 @@ namespace
 Faceplate::Faceplate (Type55AudioProcessor& processorToUse)
     : processorRef (processorToUse),
       keyboard (processorToUse.getKeyboardState()),
-      meterLeft (std::make_unique<MeterDisplay> (processorToUse, 1)),
-      meterRight (std::make_unique<MeterDisplay> (processorToUse, 2)),
+      meterLeft (std::make_unique<MeterDisplay> (processorToUse, 1, MeterDisplay::Mode::vca1)),
+      meterRight (std::make_unique<MeterDisplay> (processorToUse, 2, MeterDisplay::Mode::vca2)),
       overlay (std::make_unique<ExtendedOverlay> (processorToUse)),
       presetDisplay (std::make_unique<PresetDisplay> (processorToUse))
 {
@@ -116,7 +116,7 @@ void Faceplate::buildSections()
         section->addKnob   (2, 1, "vco" + voice + "_tune", "TUNE");
         section->addKnob   (0, 2, "vco" + voice + "_pw", "PW");
         section->addKnob   (1, 2, "vco" + voice + "_autoBend", "BEND");
-        section->addToggle (2, 2, "vco" + voice + "_on", "ON");
+        section->addToggle (2, 2, "vco" + voice + "_on", "ON", false, "OFF");
         section->addFader  (0, "vco" + voice + "_level", { "LEVEL" });
     }
 
@@ -158,7 +158,7 @@ void Faceplate::buildSections()
         section->addKnob   (0, 2, "vcf" + filter + "_envAmount", "EG AMT");
         section->addKnob   (1, 2, "vcf" + filter + "_lfoAmount", "LFO AMT");
         section->addChoice (2, 2, "vcf" + filter + "_envSource", { "EG 1", "EG 2" }, { "EG SRC" });
-        section->addToggle (3, 2, "vcf" + filter + "_on", "ON");
+        section->addToggle (3, 2, "vcf" + filter + "_on", "ON", false, "OFF");
     }
 
     for (int index = 0; index < 2; ++index)
@@ -176,7 +176,7 @@ void Faceplate::buildSections()
         section->addKnob   (0, 1, "vca" + amplifier + "_initial", "INITIAL");
         section->addChoice (1, 1, "vca" + amplifier + "_egSource", { "EG 1", "EG 2" }, { "EG SRC" });
         section->addKnob   (0, 2, "vca" + amplifier + "_lfoAmount", "LFO");
-        section->addToggle (1, 2, "vca" + amplifier + "_on", "ON");
+        section->addToggle (1, 2, "vca" + amplifier + "_on", "ON", false, "OFF");
         section->addFader  (0, "vca" + amplifier + "_level", { "LEVEL" });
     }
 
@@ -198,8 +198,13 @@ void Faceplate::buildSections()
         section->addFader  (1, "eg" + envelope + "_decay", { "D" });
         section->addFader  (2, "eg" + envelope + "_sustain", { "S" });
         section->addFader  (3, "eg" + envelope + "_release", { "R" });
+        // Stack RANGE above BEND in one centred column (half a 61.5 du cell to the right
+        // of col 4, so the pair sits midway between the former cols 4 and 5).
+        constexpr float stackedPairOffset = 30.75f;
         section->addChoice (4, 1, "eg" + envelope + "_range5x", { "x1", "x5" }, { "RANGE" });
-        section->addKnob   (5, 1, "eg" + envelope + "_bend", "BEND");
+        section->addKnob   (4, 2, "eg" + envelope + "_bend", "BEND");
+        section->setControlXOffset (4, 1, stackedPairOffset);
+        section->setControlXOffset (4, 2, stackedPairOffset);
     }
 
     {
@@ -213,8 +218,8 @@ void Faceplate::buildSections()
 
         lfoSection->addKnob   (0, 1, "lfo_rate", "RATE");
         lfoSection->addChoice (1, 1, "lfo_wave", { "SINE", "SAW", "S&H" }, { "WAVE" });
-        lfoSection->addToggle (2, 1, "lfo_sync", "SYNC", true);
-        lfoSection->addToggle (3, 1, "lfo_retrig", "RETRIG", true);
+        lfoSection->addToggle (2, 1, "lfo_sync", "SYNC", true, "FREE");
+        lfoSection->addToggle (3, 1, "lfo_retrig", "RETRIG", true, "OFF");
         lfoSection->addKnob   (0, 2, "lfo_pitch", "PITCH");
         lfoSection->addKnob   (1, 2, "lfo_pwm", "PWM");
         lfoSection->addKnob   (2, 2, "lfo_filter", "FILTER");

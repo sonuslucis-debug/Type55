@@ -54,8 +54,8 @@ private:
     std::unique_ptr<ExtendedOverlay> overlay;
     std::unique_ptr<PresetDisplay> presetDisplay;
     MetalButton extendedButton { "EXTENDED" };
-    MetalButton prevPresetButton { juce::String::fromUTF8 ("\xe2\x80\xb9"), 14.0f };
-    MetalButton nextPresetButton { juce::String::fromUTF8 ("\xe2\x80\xba"), 14.0f };
+    MetalButton prevPresetButton { juce::String::fromUTF8 ("\xe2\x80\xb9"), 16.0f };
+    MetalButton nextPresetButton { juce::String::fromUTF8 ("\xe2\x80\xba"), 16.0f };
     std::unique_ptr<juce::ParameterAttachment> vintageAttachment;
 
     int draggingWheel = 0;

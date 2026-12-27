@@ -32,7 +32,10 @@ public:
                     const juce::StringArray& choices, const juce::StringArray& label,
                     bool extendedControl = false);
     void addToggle (int col, int tier, const juce::String& parameterID, const juce::String& label,
-                    bool extendedControl = false);
+                    bool extendedControl = false, const juce::String& offLabel = {});
+
+    // Shifts a control and its label horizontally, e.g. to centre a stacked pair in a wide cell.
+    void setControlXOffset (int col, int tier, float offset);
 
     // Dims and disables the extended controls (Vintage mode).
     void setExtendedControlsEnabled (bool enabled);
@@ -50,7 +53,9 @@ private:
         int tier = 1;
         juce::Component* component = nullptr;
         juce::StringArray label;
+        juce::String offLabel;
         juce::Rectangle<int> labelBounds;
+        float xOffset = 0.0f;
         bool extended = false;
     };
 

@@ -61,8 +61,8 @@ void OverlayGroup::resized()
         const auto y = headerHeight + (float) i * rowHeight;
 
         row.control->setBounds (juce::roundToInt (width - 10.0f - (float) row.width),
-                                juce::roundToInt (y + (rowHeight - 20.0f) * 0.5f),
-                                row.width, 20);
+                                juce::roundToInt (y + (rowHeight - 26.0f) * 0.5f),
+                                row.width, 26);
     }
 }
 
@@ -96,14 +96,12 @@ void OverlayGroup::paint (juce::Graphics& g)
     if (state.isNotEmpty())
     {
         g.setColour (accent);
-        g.setFont (type55::ui::font (8.0f, true));
-        g.drawText (state, juce::Rectangle<float> (bounds.getWidth() - 90.0f, 7.0f, 78.0f, 12.0f),
+        g.setFont (type55::ui::font (12.0f, true));
+        g.drawText (state, juce::Rectangle<float> (bounds.getWidth() - 92.0f, 4.0f, 80.0f, 18.0f),
                     juce::Justification::centredRight, false);
     }
 
     // Row separators and labels
-    g.setFont (type55::ui::font (11.0f, true));
-
     for (size_t i = 0; i < rows.size(); ++i)
     {
         const auto y = headerHeight + (float) i * rowHeight;
@@ -114,10 +112,14 @@ void OverlayGroup::paint (juce::Graphics& g)
             g.drawHorizontalLine ((int) (y + rowHeight), 10.0f, bounds.getWidth() - 10.0f);
         }
 
+        const auto labelArea = juce::Rectangle<float> (10.0f, y + 3.0f,
+                                                       bounds.getWidth() - 20.0f - (float) rows[i].width - 10.0f,
+                                                       22.0f);
+
         g.setColour (Palette::legend);
-        g.drawText (rows[i].label,
-                    juce::Rectangle<float> (10.0f, y + 4.0f, bounds.getWidth() - 20.0f, 20.0f),
-                    juce::Justification::centredLeft, false);
+        g.setFont (type55::ui::fittedFont (type55::ui::font (14.0f, true),
+                                           rows[i].label, labelArea.getWidth() - 4.0f));
+        g.drawText (rows[i].label, labelArea, juce::Justification::centredLeft, false);
     }
 }
 
@@ -405,7 +407,8 @@ void ExtendedOverlay::paint (juce::Graphics& g)
             g.setColour (juce::Colour (0xff6b6d6f).withAlpha (0.7f));
         }
 
-        g.setFont (type55::ui::font (8.5f, true));
+        g.setFont (type55::ui::fittedFont (type55::ui::font (12.5f, true),
+                                           text, bounds.getWidth() - 6.0f));
         g.drawText (text, bounds, juce::Justification::centred, false);
     };
 
@@ -414,7 +417,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
     drawTab (tab.translated ((tab.getWidth() + 4.0f) * 2.0f, 0.0f), "ARP", false);
 
     g.setColour (Palette::legendMuted.withAlpha (0.8f));
-    g.setFont (type55::ui::font (8.5f, true));
+    g.setFont (type55::ui::font (12.0f, true));
     g.drawText ("VINTAGE CONTROLS UNCHANGED",
                 juce::Rectangle<float> (face.getRight() - 260.0f, tabY, 236.0f, 20.0f),
                 juce::Justification::centredRight, false);
@@ -427,7 +430,7 @@ void ExtendedOverlay::paint (juce::Graphics& g)
     g.drawHorizontalLine ((int) (face.getBottom() - footerHeight), face.getX(), face.getRight());
 
     g.setColour (Palette::legendMuted);
-    g.setFont (type55::ui::font (7.3f, true));
+    g.setFont (type55::ui::font (12.5f, true));
     g.drawText ("VINTAGE",
                 juce::Rectangle<float> (face.getX() + 64.0f, face.getBottom() - 34.0f, 70.0f, 20.0f),
                 juce::Justification::centredLeft, false);

@@ -2,7 +2,7 @@
 
 **Project:** A personal VST3 + standalone instrument inspired by the Yamaha CS-15.
 **Product name:** **Type 55** (locked — see naming/trademark note).
-**Status:** Research complete; JUCE cloned; visual identity and panel layout locked (`docs/Type55-Layout-Spec.md`); **no plugin source code written yet.**
+**Status:** v0.2.0 — working VST3/AU/standalone build; visual identity and panel layout locked at spec v1.4 (`docs/Type55-Layout-Spec.md`).
 **Purpose of this document:** Give a fresh OpenCode session everything it needs to start coding without re-reading the whole discovery conversation.
 
 Read this first, then `docs/CS15-Viability-Study.md` for the full technical/feasibility background.
@@ -28,14 +28,21 @@ The project is a git repository on `main`, with the private remote
 `sonuslucis-debug/Type55`. Build output, `external/` and the local reference photos are ignored
 (section 8.5).
 
-### Where we left off (2026-12-10, end of build session)
+### Where we left off (2026-12-27, v0.2.0)
 
-Working tree clean and pushed at `82d6890`.
+Released as tag `v0.2.0` (CMake project/plugin version 0.2.0). Changes since `82d6890` are UI
+legibility and monitoring polish; no engine or parameter-ID changes.
 
 **Built and working**
 
 - Full faceplate, keybed, wheels and header: VU meters that double as oscilloscopes, preset
   browser with step keys, power lamp, `EXTENDED` key, model plate.
+- v0.2.0 UI: faceplate control legends doubled to 20/18 du; segmented switch values 12 du;
+  utility keys 12 du; stepper and overlay button text enlarged to 12–14 du; toggle legends
+  reflect state (`ON`/`OFF`, `SYNC`/`FREE`, `RETRIG`/`OFF`); EG 1 / EG 2 stack `RANGE` above
+  `BEND` in one centred column; meters default to `VCA 1` (left) and `VCA 2` (right).
+- Verified on macOS: `./build.sh`, `Type55EngineTest` (29 checks, all pass), ad-hoc strict
+  signature verification, Cubase load and playback.
 - Voice: **Mono**, **Duo** (channels on separate notes) and **Poly** (2/4/8 full dual-channel
   voices, oldest-voice stealing).
 - Sound: 2 PolyBLEP VCOs, 2 TPT SVFs with drive, 2 ADSRs with 5x range and bend, LFO with
@@ -56,21 +63,17 @@ Working tree clean and pushed at `82d6890`.
 
 **Not yet done**
 
-- **No DAW test yet** (REAPER, FL Studio, or Cubase on the MacBook). That is the next step.
 - `EXT IN` is still a dead control: it needs an audio input bus.
 - MIDI program change is not implemented; the ‹ › step keys cover the workflow.
 - No tooltips, hover states or focus ring; no A/B compare or CPU meter.
 - Effects, arpeggiator, unison and separate outputs are not started. **MPE is dropped** (the
   owner has no MPE hardware).
-- No installer, user guide, changelog or version tag.
+- No installer or user guide yet; release notes live in `CHANGELOG.md`, tags start at `v0.2.0`.
+- Deliberately deferred: separate outputs.
 
-**Next step after the DAW tests:** triage whatever the hosts reveal, then choose between
-effects/arp and UI polish.
-- Not yet tested in Cubase on the MacBook. That is the next real-world check.
-- Deliberately deferred: separate outputs. MPE is dropped: the owner has no MPE hardware.
-- The faceplate is frozen at spec v1.0; the overlay typography was enlarged without moving
-  anything on the face.
-- Next step: oversampling (quality), MIDI learn, or the remaining Extended groups.
+The faceplate is frozen at spec v1.4; the overlay typography was enlarged without moving
+anything on the face. Next step: triage whatever further DAW testing reveals, then choose
+between effects/arp and UI polish.
 
 ---
 
@@ -843,10 +846,12 @@ Done so far:
   drift/variance, pitch bend and mod wheel, note stack with last/low/high priority.
 - Output soft-clip stage so resonant peaks do not clip the host.
 - Playable C2-B4 keybed and pitch/mod wheels.
-- Header: backlit VU meters driven by the two VCA channels, program window, power lamp,
-  `EXTENDED` key and model plate.
+- Header: backlit VU meters defaulting to VCA 1 (left) and VCA 2 (right), program window, power
+  lamp, `EXTENDED` key and model plate.
 - Meters double as oscilloscopes: click to cycle VU -> VCO 1 -> VCO 2 -> VCF 1 -> VCF 2 ->
   VCA 1 -> VCA 2 -> VU. Each meter is independent and the label follows the displayed tap.
+- v0.2.0 UI: enlarged control/button legends, state-aware toggle legends, EG `RANGE`/`BEND`
+  stacked vertically, VCA 1 / VCA 2 meter defaults.
 - Extended overlay with working controls: velocity/aftertouch routing, drift/variance, key track,
   filter FM, osc sync, cross-mod, sub oscillator, noise to VCF 2, octave, transpose, velocity
   curve, MIDI channel. The engine gained the matching DSP.
@@ -1011,7 +1016,7 @@ Paste this into a new OpenCode session started in `D:\Programming\OpenCode\Type 
 > Mono/Duo/Poly engine, preset browser with import/export, MIDI learn, oversampling, microtuning
 > and Vintage mode. Build with `cmd /c build.bat` on Windows or `./build.sh` on macOS, then run
 > `build\Type55EngineTest_artefacts\Release\Type55EngineTest.exe` and pluginval before changing
-> anything. The faceplate is frozen at spec v1.3 — do not move controls; extended features belong
+> anything. The faceplate is frozen at spec v1.4 — do not move controls; extended features belong
 > in the overlay. Do not use Yamaha marks. The owner is testing in a DAW next: start by asking what
 > it revealed, and fix those issues before adding features. Effects, arp, unison and separate
 > outputs are not started; MPE is dropped. Ask before large scope decisions.

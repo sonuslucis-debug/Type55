@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(Type55 VERSION 0.1.0 LANGUAGES C CXX)
+project(Type55 VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,7 +17,7 @@ endif()
 juce_add_plugin(Type55
     COMPANY_NAME "Sonus Lucis"
     BUNDLE_ID "com.sonuslucis.type55"
-    VERSION 0.1.0
+    VERSION 0.2.0
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE

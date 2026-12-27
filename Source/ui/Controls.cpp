@@ -129,7 +129,8 @@ void ParamChoice::paint (juce::Graphics& g)
         }
 
         g.setColour (active ? juce::Colour (0xffeae5d8) : juce::Colour (0xff5a5c5e));
-        g.setFont (type55::ui::font (7.0f * textScale, true));
+        g.setFont (type55::ui::fittedFont (type55::ui::font (12.0f * textScale, true),
+                                           choices[i], segment.getWidth() - 4.0f, 0.55f));
         g.drawText (choices[i], segment, juce::Justification::centred, false);
     }
 }
@@ -152,15 +153,20 @@ void ParamChoice::mouseDown (const juce::MouseEvent& event)
 }
 
 ParamToggle::ParamToggle (juce::AudioProcessorValueTreeState& state, const juce::String& parameterIDToUse,
-                          MidiLearnManager& midiLearnToUse, float artScale)
+                          MidiLearnManager& midiLearnToUse, float artScale,
+                          std::function<void()> stateChanged)
     : attachment (*parameterFor (state, parameterIDToUse),
                   [this] (float newValue)
                   {
-                      isOn = newValue > 0.5f;
+                      on = newValue > 0.5f;
                       repaint();
+
+                      if (onStateChanged)
+                          onStateChanged();
                   }),
       midiLearn (midiLearnToUse),
       parameterID (parameterIDToUse),
+      onStateChanged (std::move (stateChanged)),
       scale (artScale)
 {
     attachment.sendInitialUpdate();
@@ -182,7 +188,7 @@ void ParamToggle::paint (juce::Graphics& g)
     g.setColour (juce::Colours::white.withAlpha (0.45f));
     g.drawRoundedRectangle (base.reduced (0.5f), 3.0f, 1.0f);
 
-    const auto angle = juce::degreesToRadians (isOn ? -24.0f : 24.0f);
+    const auto angle = juce::degreesToRadians (on ? -24.0f : 24.0f);
 
     juce::Path lever;
     lever.addRoundedRectangle (-2.0f * scale, -8.0f * scale, 4.0f * scale, 16.0f * scale,
@@ -209,7 +215,7 @@ void ParamToggle::mouseDown (const juce::MouseEvent& event)
         return;
     }
 
-    attachment.setValueAsCompleteGesture (isOn ? 0.0f : 1.0f);
+    attachment.setValueAsCompleteGesture (on ? 0.0f : 1.0f);
 }
 
 MetalButton::MetalButton (const juce::String& buttonText, float textHeight)
@@ -249,7 +255,8 @@ void MetalButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
     }
 
     g.setColour (juce::Colour (0xff3a3c3e));
-    g.setFont (type55::ui::font (labelHeight, true));
+    g.setFont (type55::ui::fittedFont (type55::ui::font (labelHeight, true),
+                                       getButtonText(), area.getWidth() - 4.0f, 0.65f));
     g.drawText (getButtonText(), area, juce::Justification::centred, false);
 }
 
@@ -369,7 +376,7 @@ void ParamStepper::paint (juce::Graphics& g)
     g.fillRoundedRectangle (area.reduced (0.5f), 2.0f);
 
     g.setColour (juce::Colour (0xff5a5c5e));
-    g.setFont (type55::ui::font (8.6f, true));
+    g.setFont (type55::ui::font (14.0f, true));
     g.drawText ("-", area.withWidth (16.0f), juce::Justification::centred, false);
     g.drawText ("+", area.withTrimmedLeft (area.getWidth() - 16.0f),
                 juce::Justification::centred, false);
@@ -388,9 +395,11 @@ void ParamStepper::paint (juce::Graphics& g)
     else
         text = juce::String ((int) value);
 
+    const auto valueArea = area.reduced (16.0f, 0.0f);
     g.setColour (juce::Colour (0xff2f3134));
-    g.setFont (type55::ui::font (8.4f, true));
-    g.drawText (text, area.reduced (16.0f, 0.0f), juce::Justification::centred, false);
+    g.setFont (type55::ui::fittedFont (type55::ui::font (13.5f, true), text,
+                                       valueArea.getWidth() - 4.0f));
+    g.drawText (text, valueArea, juce::Justification::centred, false);
 }
 
 void ParamStepper::nudge (int direction)

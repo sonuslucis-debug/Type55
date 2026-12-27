@@ -68,7 +68,7 @@ private:
 
     Type55AudioProcessor& processorRef;
 
-    MetalButton closeKey { juce::String::fromUTF8 ("\xc3\x97") };
+    MetalButton closeKey { juce::String::fromUTF8 ("\xc3\x97"), 18.0f };
     MetalButton footerClose { "CLOSE" };
 
     std::unique_ptr<juce::FileChooser> scalaChooser;

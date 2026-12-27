@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include "../midi/MidiLearnManager.h"
@@ -68,7 +70,10 @@ class ParamToggle final : public juce::Component
 {
 public:
     ParamToggle (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID,
-                 MidiLearnManager& midiLearnToUse, float artScale = 1.0f);
+                 MidiLearnManager& midiLearnToUse, float artScale = 1.0f,
+                 std::function<void()> stateChanged = {});
+
+    bool isOn() const noexcept { return on; }
 
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
@@ -77,7 +82,8 @@ private:
     juce::ParameterAttachment attachment;
     MidiLearnManager& midiLearn;
     juce::String parameterID;
-    bool isOn = false;
+    std::function<void()> onStateChanged;
+    bool on = false;
     float scale = 1.0f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamToggle)
@@ -87,12 +93,12 @@ private:
 class MetalButton final : public juce::Button
 {
 public:
-    explicit MetalButton (const juce::String& buttonText, float textHeight = 6.9f);
+    explicit MetalButton (const juce::String& buttonText, float textHeight = 12.0f);
 
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
 
 private:
-    float labelHeight = 6.9f;
+    float labelHeight = 12.0f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MetalButton)
 };
